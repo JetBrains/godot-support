@@ -10,12 +10,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
     public class ChildRowNameTests
     {
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child rows are labelled by name or position")]
         public void RealNameWins()
         {
             Assert.That(ChildRowName.For("Player", 3), Is.EqualTo("Player"));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child rows are labelled by name or position")]
         public void NameIsNotTrimmed()
         {
             // Godot allows leading/trailing spaces in a node name; the tree must show what the node is actually called.
@@ -26,6 +28,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase("")]
         [TestCase(" ")]
         [TestCase("\t")]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child rows are labelled by name or position")]
         public void UnusableNameFallsBackToThePosition(string nodeName)
         {
             // A name we could not read, or one that would render as a blank row. The position is the honest answer -
@@ -34,6 +37,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child rows are labelled by name or position")]
         public void FallbackMatchesTheErrorRowsForTheSameChild()
         {
             // NodeChildrenEnumerator labels a child it could not retrieve "[index]" too, so a half-broken list stays

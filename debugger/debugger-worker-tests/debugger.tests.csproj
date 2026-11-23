@@ -17,6 +17,7 @@
   </PropertyGroup>
   <ItemGroup Label="PackageReference">
     <PackageReference Include="JetBrains.Annotations" />
+    <PackageReference Include="JetBrains.NUnitExtensions" />
     <PackageReference Include="NUnit" />
     <PackageReference Include="System.Collections.Immutable" />
   </ItemGroup>

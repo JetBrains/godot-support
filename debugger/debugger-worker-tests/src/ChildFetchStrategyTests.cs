@@ -18,12 +18,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase(ChildFetchStrategy.BulkFetchThreshold, false)]
         [TestCase(ChildFetchStrategy.BulkFetchThreshold + 1, true)]
         [TestCase(10_000, true)]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch is used for large child lists")]
         public void BulkFetchStartsOneChildAboveTheThreshold(int childCount, bool expected)
         {
             Assert.That(ChildFetchStrategy.ShouldBulkFetch(childCount), Is.EqualTo(expected));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch is used for large child lists")]
         public void BulkFetchEngagesBeforeChunkingDoes()
         {
             // Keeps a fixture able to exercise bulk fetching without also triggering chunking - which is exactly what

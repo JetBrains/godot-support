@@ -35,30 +35,35 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void SingleName()
         {
             Assert.That(Parse("4:Node", 1), Is.EqualTo(new[] { "Node" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void SeveralNames()
         {
             Assert.That(Parse("4:Node3:Foo6:Player", 3), Is.EqualTo(new[] { "Node", "Foo", "Player" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NoChildren()
         {
             Assert.That(Parse(string.Empty, 0), Is.Empty);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void EmptyName()
         {
             Assert.That(Parse("0:", 1), Is.EqualTo(new[] { string.Empty }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void DuplicateNamesArePreserved()
         {
             // Godot allows sibling names to be made unique, but we must not deduplicate or reorder.
@@ -66,12 +71,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void UnreachableNameBecomesNull()
         {
             Assert.That(Parse("-1:4:Node", 2), Is.EqualTo(new[] { null, "Node" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void AllNamesUnreachable()
         {
             Assert.That(Parse("-1:-1:", 2), Is.EqualTo(new string[] { null, null }));
@@ -82,12 +89,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameContainingDigitsAndColon()
         {
             Assert.That(Parse("5:12:34", 1), Is.EqualTo(new[] { "12:34" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameThatLooksLikeTheNullMarker()
         {
             // "-1:" as an actual node name, length-prefixed, must not be read as "no name".
@@ -95,24 +104,28 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameStartingWithMinus()
         {
             Assert.That(Parse("4:-abc", 1), Is.EqualTo(new[] { "-abc" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameConsistingOnlyOfDigits()
         {
             Assert.That(Parse("3:123", 1), Is.EqualTo(new[] { "123" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameContainingNewline()
         {
             Assert.That(Parse("3:a\nb", 1), Is.EqualTo(new[] { "a\nb" }));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameContainingSurrogatePair()
         {
             // The debuggee writes text.Length, which counts UTF-16 units, so an emoji costs 2. If the reader ever
@@ -123,6 +136,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void NameContainingNonAsciiLetters()
         {
             Assert.That(Parse("6:Кнопка", 1), Is.EqualTo(new[] { "Кнопка" }));
@@ -133,18 +147,21 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void NullManifestIsRejected()
         {
             AssertRejected(null, 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void NegativeExpectedCountIsRejected()
         {
             AssertRejected(string.Empty, -1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void TrailingGarbageIsRejected()
         {
             // We disagree with the debuggee about how many children there are - don't guess which side is right.
@@ -152,42 +169,49 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void MoreEntriesThanExpectedIsRejected()
         {
             AssertRejected("4:Node3:Foo", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void FewerEntriesThanExpectedIsRejected()
         {
             AssertRejected("4:Node", 2);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void TruncatedPayloadIsRejected()
         {
             AssertRejected("9:Node", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void EmptyManifestWithChildrenExpectedIsRejected()
         {
             AssertRejected(string.Empty, 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void MissingSeparatorIsRejected()
         {
             AssertRejected("4Node", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void MissingLengthIsRejected()
         {
             AssertRejected(":Node", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void LengthWithoutPayloadIsRejected()
         {
             AssertRejected("4", 1);
@@ -198,12 +222,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase("-2:")]
         [TestCase("-11:")]
         [TestCase("- 1:")]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void MalformedNullMarkerIsRejected(string manifest)
         {
             AssertRejected(manifest, 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void LengthOverflowIsRejected()
         {
             // Must be rejected by the overflow guard rather than wrapping to a small positive length (which would
@@ -212,18 +238,21 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void LengthOfIntMaxValueIsRejected()
         {
             AssertRejected("2147483647:x", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void NonNumericLengthIsRejected()
         {
             AssertRejected("x:Node", 1);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Malformed child names data is rejected")]
         public void PlusSignedLengthIsRejected()
         {
             AssertRejected("+4:Node", 1);
@@ -234,6 +263,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child names are read from the debuggee")]
         public void LambdaWritesTheNullMarkerTheParserExpects()
         {
             // The writer lives in a string that no compiler here ever sees, so the two halves of the format can only
