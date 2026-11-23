@@ -14,6 +14,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
     public class BulkFetchFailureClassifierTests
     {
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void AbortedEvaluationIsNotOurFailure()
         {
             // The user stepped, resumed, or the session died. Nothing was learned about the debuggee.
@@ -22,6 +23,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void CancellationIsNotOurFailure()
         {
             Assert.That(BulkFetchFailureClassifier.Classify(new OperationCanceledException()),
@@ -29,6 +31,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void TaskCancellationIsNotOurFailure()
         {
             Assert.That(BulkFetchFailureClassifier.Classify(new TaskCanceledExceptionStub()),
@@ -36,6 +39,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void TimeoutIsTransient()
         {
             // Specific to this evaluation and the current timeout setting - a later expansion may well succeed, so
@@ -45,6 +49,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void DebuggeeThrowingIsTransient()
         {
             // Reading one child's Name is enough to reach here - Godot's wrapper for a freed object throws on every
@@ -56,6 +61,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void DebuggeeThrowingWithARealExceptionObjectIsTransient()
         {
             // The shape we actually get from a failed delegate invocation - classification must not depend on
@@ -66,6 +72,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void EvaluationFailureIsAPermanentVerdict()
         {
             // The debuggee could not compile or run our helper lambdas - retrying for every node would just log the
@@ -75,6 +82,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void MissingAssemblyInDebuggeeIsAPermanentVerdict()
         {
             // What a lambda that breaks the constraint documented on DebuggeeLambdas throws inside the debuggee.
@@ -83,6 +91,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void UnknownFailureIsAPermanentVerdict()
         {
             Assert.That(BulkFetchFailureClassifier.Classify(new InvalidOperationException()),
@@ -90,6 +99,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void DerivedAbortIsAlsoNotOurFailure()
         {
             // Classification must be by "is a", not by exact type - the platform is free to introduce a more specific
@@ -99,6 +109,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Bulk fetch failures are classified as transient or permanent")]
         public void DerivedTimeoutIsStillTransient()
         {
             Assert.That(BulkFetchFailureClassifier.Classify(new DerivedTimeOutException()),

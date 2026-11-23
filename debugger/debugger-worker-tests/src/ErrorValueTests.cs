@@ -24,12 +24,14 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         private static ErrorValue CreateErrorValue() => new ErrorValue(Name, Message);
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void NameIsTheRowName()
         {
             Assert.That(CreateErrorValue().SimpleName, Is.EqualTo(Name));
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void KeyPresentationUsesTheRowName()
         {
             // Passing null options on purpose: presentation must not depend on evaluation options, because an error
@@ -41,6 +43,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void ValuePresentationCarriesTheMessage()
         {
             var presentation = CreateErrorValue().GetValuePresentation(null);
@@ -49,6 +52,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void ValuePresentationIsMarkedAsAnError()
         {
             var presentation = CreateErrorValue().GetValuePresentation(null);
@@ -58,6 +62,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void ValuePresentationDeclaresNoChildren()
         {
             var presentation = CreateErrorValue().GetValuePresentation(null);
@@ -67,18 +72,21 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void HasNoChildren()
         {
             Assert.That(CreateErrorValue().GetChildren(null).ToList(), Is.Empty);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void HasNoDeclaredType()
         {
             Assert.That(CreateErrorValue().DeclaredType, Is.Null);
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Child that could not be retrieved is shown as an error row")]
         public void GetPrimaryRoleIsNotSupported()
         {
             // Documents the hazard rather than the feature: there is no value behind an error row, so the plugin's
