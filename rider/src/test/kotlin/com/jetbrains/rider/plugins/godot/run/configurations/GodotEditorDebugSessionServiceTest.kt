@@ -5,6 +5,9 @@ import com.intellij.testFramework.common.timeoutRunBlocking
 import com.jetbrains.rd.util.lifetime.Lifetime
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
 import com.jetbrains.rider.model.godot.frontendGodot.DebugSessionStatus
+import com.jetbrains.rider.test.annotations.Subsystem
+import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.reporting.SubsystemConstants
 import com.jetbrains.rider.test.shared.constants.TeamCityTags
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.Test
 import java.lang.reflect.Proxy
 import java.util.concurrent.atomic.AtomicInteger
 
+@Subsystem(SubsystemConstants.GODOT)
 @Tag(TeamCityTags.Plugins.Godot.General)
 class GodotEditorDebugSessionServiceTest {
     private val project = Proxy.newProxyInstance(
@@ -29,6 +33,7 @@ class GodotEditorDebugSessionServiceTest {
     } as Project
 
     @Test
+    @ChecklistItems(["Debug/Godot editor/Second debug session is refused while one is starting"])
     fun `second prepare is busy and launch failure releases the pending port`() = timeoutRunBlocking {
         val port = FakePort()
         val attachCount = AtomicInteger()
@@ -59,6 +64,7 @@ class GodotEditorDebugSessionServiceTest {
     }
 
     @Test
+    @ChecklistItems(["Debug/Godot editor/Debug session is released when it ends or is cancelled"])
     fun `terminated call lifetime releases the session`() = timeoutRunBlocking {
         val firstPort = FakePort("session-1")
         val secondPort = FakePort("session-2")
@@ -86,6 +92,7 @@ class GodotEditorDebugSessionServiceTest {
     }
 
     @Test
+    @ChecklistItems(["Debug/Godot editor/Debug session is released when it ends or is cancelled"])
     fun `cancelling the game wait releases the session`() = timeoutRunBlocking {
         val firstPort = FakePort("session-1")
         val secondPort = FakePort("session-2")
@@ -112,6 +119,7 @@ class GodotEditorDebugSessionServiceTest {
     }
 
     @Test
+    @ChecklistItems(["Debug/Godot editor/Debug session is released when it ends or is cancelled"])
     fun `scene stop before connection releases the session`() = timeoutRunBlocking {
         val firstPort = FakePort("session-1")
         val ports = mutableListOf(firstPort, FakePort("session-2"))
@@ -136,6 +144,7 @@ class GodotEditorDebugSessionServiceTest {
     }
 
     @Test
+    @ChecklistItems(["Debug/Godot editor/Stopping the scene after connection keeps the debug session"])
     fun `scene stop after connection leaves the session active`() = timeoutRunBlocking {
         val port = FakePort()
         val service = GodotEditorDebugSessionService(
