@@ -95,6 +95,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase(2)]
         [TestCase(ChunkSize - 1)]
         [TestCase(ChunkSize)]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void ShortRunIsNotChunked(int length)
         {
             var rows = Split(0, length);
@@ -108,6 +109,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void JustOverChunkSizeSplitsIntoTwoGroups()
         {
             var rows = Split(0, ChunkSize + 1);
@@ -116,6 +118,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void ExactMultipleOfChunkSizeHasNoRemainderGroup()
         {
             var rows = Split(0, 2 * ChunkSize);
@@ -123,6 +126,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void MaximumFlatGroupCountDoesNotNest()
         {
             // ChunkSize groups of ChunkSize children is the largest run that still fits in one level.
@@ -139,6 +143,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void OneChildOverTheFlatLimitStartsNesting()
         {
             var rows = Split(0, ChunkSize * ChunkSize + 1);
@@ -154,6 +159,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void ThreeLevelsOfNesting()
         {
             var rows = Split(0, ChunkSize * ChunkSize * ChunkSize + 1);
@@ -183,6 +189,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase(ChunkSize * ChunkSize + 1)]
         [TestCase(ChunkSize * ChunkSize + ChunkSize)]
         [TestCase(31337)]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void EveryChildAppearsExactlyOnceInOrder(int length)
         {
             Assert.That(FlattenLeafIndices(Split(0, length)), Is.EqualTo(Enumerable.Range(0, length)));
@@ -191,6 +198,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase(0, 250)]
         [TestCase(7, 250)]
         [TestCase(1000, 10001)]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void ChunkingRespectsStartIndex(int startIndex, int length)
         {
             var rows = Split(startIndex, length);
@@ -199,6 +207,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Large child lists are split into chunks")]
         public void GroupLabelsAreContiguousAndNonOverlapping()
         {
             var rows = Split(0, 10001);
@@ -218,6 +227,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void EnumeratingTopLevelDoesNotBuildAnyChild()
         {
             var factory = new CountingFactory();
@@ -230,6 +240,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void ExpandingOneChunkBuildsOnlyThatChunksChildren()
         {
             var factory = new CountingFactory();
@@ -243,6 +254,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void ExpandingNestedChunkDoesNotBuildLeaves()
         {
             var factory = new CountingFactory();
@@ -256,6 +268,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void NothingIsBuiltUntilTheEnumerableIsConsumed()
         {
             var factory = new CountingFactory();
@@ -273,6 +286,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         [TestCase(5)]
         [TestCase(ChunkSize + 1)]
         [TestCase(ChunkSize * ChunkSize + 1)]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void AlreadyCancelledTokenStopsEnumeration(int length)
         {
             using (var cts = new CancellationTokenSource())
@@ -288,6 +302,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void CancellationDuringEnumerationStopsEnumeration()
         {
             using (var cts = new CancellationTokenSource())
@@ -309,6 +324,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.Rider.Debugger.Tests
         }
 
         [Test]
+        [GodotBackendChecklist("C# debugger", "Scene tree", "Chunks are built lazily and stop on cancellation")]
         public void CancellationIsCheckedInsideChunks()
         {
             using (var cts = new CancellationTokenSource())
