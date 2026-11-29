@@ -11,7 +11,6 @@
 
 #include <cstdio>
 #include <sstream>
-#include <thread>
 
 using namespace godot;
 
@@ -37,13 +36,16 @@ std::optional<InstallInfo> RiderPathLocator::get_install_info_from_rider_path(
 	const String bin_dir = gpath.get_base_dir();
 	if (bin_dir.get_file() != "bin")
 		return std::nullopt;
+	// Prefer the native launcher, so rider and rider.sh of one installation collapse into one entry
+	if (FileAccess::file_exists(bin_dir.path_join("rider")))
+		gpath = bin_dir.path_join("rider");
 	const String rider_dir = bin_dir.get_base_dir();
 
 	if (!directory_exists_and_non_empty(stdstr(rider_dir.path_join("plugins"))))
 		return std::nullopt;
 
 	InstallInfo info;
-	info.path = path;
+	info.path = stdstr(gpath);
 	String product_info = rider_dir.path_join("product-info.json");
 	if (FileAccess::file_exists(product_info)) {
 		parse_product_info_json(info, stdstr(product_info));
@@ -79,7 +81,7 @@ static std::vector<InstallInfo> get_manually_installed_riders() {
 			String dir_name = dirs[i];
 			if (!dir_name.match("*Rider*"))
 				continue;
-			String full = base.path_join(dir_name).path_join("bin").path_join("rider");
+			String full = base.path_join(dir_name).path_join("bin").path_join("rider.sh");
 			auto info = RiderPathLocator::get_install_info_from_rider_path(
 					stdstr(full));
 			if (info.has_value())
@@ -103,8 +105,7 @@ static String get_toolbox_path() {
 
 std::vector<std::string> RiderPathLocator::run_system_search() {
 	std::vector<std::string> result;
-	std::this_thread::sleep_for(std::chrono::seconds(10));
-	FILE *pipe = popen("locate -e bin/rider", "r");
+	FILE *pipe = popen("locate -e --regex '/bin/rider(\\.sh)?$'", "r");
 	if (!pipe) return result;
 	char buffer[4096];
 	std::string out;
@@ -144,7 +145,7 @@ std::set<InstallInfo, InstallInfoLess> RiderPathLocator::collect_all_paths(
 		s.insert(i);
 	for (auto &i : get_manually_installed_riders())
 		s.insert(i);
-	for (auto &i : get_install_infos_from_toolbox(stdstr(get_toolbox_path()), "[Rr]ider"))
+	for (auto &i : get_install_infos_from_toolbox(stdstr(get_toolbox_path()), "rider(.sh)?"))
 		s.insert(i);
 	return s;
 }
