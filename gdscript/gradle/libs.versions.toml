@@ -10,6 +10,7 @@ riderSdk = "2026.3-SNAPSHOT"
 kotlinStdLib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 openTest4J = "org.opentest4j:opentest4j:1.3.0"
 jflex = "org.jetbrains.intellij.deps.jflex:jflex:1.10.17"
+zstdJni = { group = "com.github.luben", name = "zstd-jni", version = "1.5.7-29" }
 
 [plugins]
 grammarkit = "org.jetbrains.grammarkit:2022.3.2.2"
