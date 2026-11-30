@@ -80,7 +80,9 @@ dependencies {
         platformDependency(Coordinates("com.jetbrains.intellij.platform", "poly-symbols-test-framework"))
     }
     implementation(libs.jflex)
+    compileOnly(libs.zstdJni)
     testImplementation(testFixtures(":rider-godot-test-shared"))
+    testImplementation(libs.zstdJni)
     testImplementation(libs.openTest4J)
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("junit:junit:4.13.2")
