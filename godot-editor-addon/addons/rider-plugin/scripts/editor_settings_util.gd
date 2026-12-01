@@ -47,6 +47,17 @@ static func resolve_rider_executable(path: String) -> String:
 		return normalized_path.path_join("Contents").path_join("MacOS").path_join("rider")
 	return path
 
+# Godot .NET tooling (JetBrains.Rider.PathLocator) expects the .app bundle on macOS,
+# it launches Rider via `open -n <path>` and reads build.txt/product-info.json from the bundle.
+static func resolve_dotnet_editor_path(path: String) -> String:
+	if OS.get_name() != "macOS":
+		return path
+	var normalized_path := path.trim_suffix("/")
+	var bundle_end := normalized_path.to_lower().rfind(".app/contents/macos/")
+	if bundle_end >= 0:
+		return normalized_path.substr(0, bundle_end + ".app".length())
+	return normalized_path
+
 static func has_dotnet_external_editor() -> bool:
 	var editor_settings := EditorInterface.get_editor_settings()
 	return (editor_settings.has_setting(DOTNET_EXTERNAL_EDITOR_SETTING)
@@ -77,7 +88,7 @@ static func is_dotnet_external_editor_rider(rider_path: String) -> bool:
 	return (is_rider_path(rider_path)
 		and has_dotnet_external_editor()
 		and editor_settings.get_setting(DOTNET_EXTERNAL_EDITOR_SETTING) == _get_dotnet_rider_editor_id()
-		and editor_settings.get_setting(DOTNET_EDITOR_PATH_SETTING) == resolve_rider_executable(rider_path))
+		and editor_settings.get_setting(DOTNET_EDITOR_PATH_SETTING) == resolve_dotnet_editor_path(rider_path))
 
 static func set_dotnet_external_editor_rider(rider_path: String, is_enabled: bool) -> void:
 	var editor_settings := EditorInterface.get_editor_settings()
@@ -87,7 +98,7 @@ static func set_dotnet_external_editor_rider(rider_path: String, is_enabled: boo
 		if rider_path.is_empty():
 			return
 		editor_settings.set_setting(DOTNET_EXTERNAL_EDITOR_SETTING, _get_dotnet_rider_editor_id())
-		editor_settings.set_setting(DOTNET_EDITOR_PATH_SETTING, resolve_rider_executable(rider_path))
+		editor_settings.set_setting(DOTNET_EDITOR_PATH_SETTING, resolve_dotnet_editor_path(rider_path))
 	else:
 		editor_settings.set_setting(DOTNET_EXTERNAL_EDITOR_SETTING,
 			editor_settings.property_get_revert(DOTNET_EXTERNAL_EDITOR_SETTING))
