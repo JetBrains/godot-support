@@ -220,9 +220,21 @@ func _start_rider() -> void:
 	if not EditorSettingsUtil.is_rider_path(external_editor_path):
 		return
 	var rider_executable_path := EditorSettingsUtil.resolve_rider_executable(external_editor_path)
-	var project_path := ProjectSettings.globalize_path("res://")
-	if OS.create_process(rider_executable_path, PackedStringArray([project_path])) < 0:
+	var target := _get_solution_path()
+	if target.is_empty():
+		# GDScript-only project or the solution is not generated yet: open the project folder.
+		target = ProjectSettings.globalize_path("res://")
+	if OS.create_process(rider_executable_path, PackedStringArray([target])) < 0:
 		push_warning("Failed to start Rider using external editor path: %s" % rider_executable_path)
+
+# Mirrors GodotSharpDirs.ProjectSlnPath: <solution_directory>/<assembly_name>.sln
+func _get_solution_path() -> String:
+	var assembly_name: String = ProjectSettings.get_setting("dotnet/project/assembly_name", "")
+	if assembly_name.is_empty():
+		return ""
+	var sln_dir: String = ProjectSettings.get_setting("dotnet/project/solution_directory", "")
+	var sln_path := ProjectSettings.globalize_path("res://".path_join(sln_dir)).path_join(assembly_name + ".sln")
+	return sln_path if FileAccess.file_exists(sln_path) else ""
 
 func _set_preset_active(is_active: bool) -> void:
 	_is_active = is_active
