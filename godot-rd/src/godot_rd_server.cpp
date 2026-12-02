@@ -12,6 +12,21 @@
 #include <utility>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+// Keep the Windows macro out of the Godot toast severity enum.
+#pragma push_macro("SEVERITY_ERROR")
+#undef SEVERITY_ERROR
+#endif
+#include "godot_cpp/classes/editor_toaster.hpp"
+#ifdef _WIN32
+#pragma pop_macro("SEVERITY_ERROR")
+#endif
+
 
 void GodotRdServer::start() noexcept {
 	stop();
@@ -30,6 +45,10 @@ void GodotRdServer::start() noexcept {
 		const auto on_debug_requested = callable_mp(this, &GodotRdServer::toggle_debug_current_scene);
 		if (!extension->is_connected(GodotRdExtension::debug_current_scene_signal, on_debug_requested)) {
 			extension->connect(GodotRdExtension::debug_current_scene_signal, on_debug_requested);
+		}
+		const auto on_prompt_requested = callable_mp(this, &GodotRdServer::request_prompt);
+		if (!extension->is_connected(GodotRdExtension::request_prompt_signal, on_prompt_requested)) {
+			extension->connect(GodotRdExtension::request_prompt_signal, on_prompt_requested);
 		}
 	}
 	// The scheduler registers a logger under its name, and the spdlog registry is a global which
@@ -303,6 +322,10 @@ void GodotRdServer::stop() noexcept {
 		if (extension->is_connected(GodotRdExtension::debug_current_scene_signal, on_debug_requested)) {
 			extension->disconnect(GodotRdExtension::debug_current_scene_signal, on_debug_requested);
 		}
+		const auto on_prompt_requested = callable_mp(this, &GodotRdServer::request_prompt);
+		if (extension->is_connected(GodotRdExtension::request_prompt_signal, on_prompt_requested)) {
+			extension->disconnect(GodotRdExtension::request_prompt_signal, on_prompt_requested);
+		}
 	}
 	if (writer.owns_port_lock()) {
 		DirAccess::remove_absolute(get_port_file_path());
@@ -326,6 +349,19 @@ void GodotRdServer::stop() noexcept {
 	run_later_helper_id = 0;
 }
 
+#ifdef _WIN32
+std::string GodotRdServer::focus_handoff_for_windows(const char *feature) {
+	const auto &rider_pid = model.get_riderProcessId();
+	if (!rider_pid.has_value() || rider_pid.get() <= 0 || rider_pid.get() >= ASFW_ANY) {
+		return std::string("[RIDER RD] ") + feature + ": No valid Rider process ID.";
+	}
+	if (!::AllowSetForegroundWindow(static_cast<DWORD>(rider_pid.get()))) {
+		return std::string("[RIDER RD] ") + feature + ": Windows refused the foreground grant.";
+	}
+	return {};
+}
+#endif
+
 void GodotRdServer::open_in_rider(const String &path) {
 	if (!queue_on_session([this, path] {
 		model.get_openInRider().fire(rd::to_wstring(std::string(path.utf8().get_data())));
@@ -335,6 +371,58 @@ void GodotRdServer::open_in_rider(const String &path) {
 	}
 }
 
+
+void GodotRdServer::request_prompt() {
+	{
+		// Use the lock to select the session and queue the request.
+		std::lock_guard guard(session_mutex);
+		if (session && session->is_client_connected()) {
+			const auto session_id = session->get_id();
+			if (session->queue([this, session_id] {
+#ifdef _WIN32
+				std::string grant_diagnostic;
+#endif
+				{
+					// Check that the same session can still send the request.
+					std::lock_guard guard(session_mutex);
+					if (!session || session->get_id() != session_id) {
+						return;
+					}
+					if (!session->is_client_connected()) {
+						callable_mp(this, &GodotRdServer::report_prompt_offline).call_deferred();
+						return;
+					}
+#ifdef _WIN32
+					grant_diagnostic = focus_handoff_for_windows("Ctrl+Ctrl");
+#endif
+					model.get_requestPrompt().fire(Void{});
+				}
+#ifdef _WIN32
+				// Log after the session lock releases.
+				if (!grant_diagnostic.empty()) {
+					UtilityFunctions::print_verbose(grant_diagnostic.c_str());
+				}
+#endif
+			})) {
+				return;
+			}
+		}
+	}
+
+	// Report on the Godot thread without holding the lock.
+	report_prompt_offline();
+}
+
+void GodotRdServer::report_prompt_offline() {
+	UtilityFunctions::print("[RIDER RD] Ctrl+Ctrl: Rider is not connected.");
+
+	// Show a toast when the editor has a toaster.
+	if (auto *editor = EditorInterface::get_singleton()) {
+		if (auto *toaster = editor->get_editor_toaster()) {
+			toaster->push_toast("Rider is not connected.");
+		}
+	}
+}
 
 void GodotRdServer::_bind_methods() {
 }

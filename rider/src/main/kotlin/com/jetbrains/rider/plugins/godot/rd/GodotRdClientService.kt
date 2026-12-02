@@ -6,6 +6,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.components.serviceIfCreated
 import com.intellij.openapi.diagnostic.thisLogger
+import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -134,6 +135,9 @@ class GodotRdClientService(val project: Project) {
         )
         val model = protocol.frontendGodotModel
         protocol.scheduler.queue {
+            // Give Godot the process ID for the Windows foreground grant.
+            model.riderProcessId.set(ProcessHandle.current().pid())
+
             model.openInRider.advise(lt) {
                 openInRider(it)
             }
@@ -152,6 +156,9 @@ class GodotRdClientService(val project: Project) {
             model.debugSceneStopped.advise(lt) { sessionId ->
                 debugSessionService.onSceneStopped(sessionId)
             }
+
+            // Give each listener the new model before Godot can send a message.
+            MODEL_LISTENERS.forEachExtensionSafe { it.modelStarted(project, lt, model) }
         }
         val newConnection = Connection(model, protocol)
         lt.onTermination {
@@ -226,6 +233,7 @@ class GodotRdClientService(val project: Project) {
         // If we would be fixing this also fix GodotMetadataService which uses the same dir.
         private const val GODOT_EDITOR_DIR = ".godot/editor"
         private const val CLIENT_NAME: String = "GodotRdClient"
+        private val MODEL_LISTENERS = ExtensionPointName<GodotRdModelListener>("com.intellij.rider.godot.modelListener")
 
         fun getInstance(project: Project): GodotRdClientService = project.service<GodotRdClientService>()
 

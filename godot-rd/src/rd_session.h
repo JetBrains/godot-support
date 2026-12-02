@@ -5,6 +5,7 @@
 #include "scheduler/SingleThreadScheduler.h"
 #include "wire/SocketWire.h"
 #include "protocol/Protocol.h"
+#include <atomic>
 #include <memory>
 #include <optional>
 
@@ -19,6 +20,7 @@ class RdSession {
 	std::optional<LifetimeDefinition> model_def;
 	std::unique_ptr<SingleThreadScheduler> scheduler;
 	std::shared_ptr<SocketWire::Server> wire;
+	std::atomic_bool client_connected{ false };
 	std::unique_ptr<Protocol> protocol;
 	static size_t next_id;
 	// Id to check if the session hasn't changed from starting a callback to
@@ -86,6 +88,10 @@ public:
 	}
 
 	void set_connection_callback(const std::function<void(bool is_connected)> &callback);
+
+	bool is_client_connected() const {
+		return client_connected.load();
+	}
 
 	uint16_t get_port() const {
 		return wire ? wire->port : 0;

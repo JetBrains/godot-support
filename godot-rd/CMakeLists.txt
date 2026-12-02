@@ -146,6 +146,11 @@ endif ()
 # (circular) references between their object files. A single-pass GNU linker scans each archive only
 # once, so a fixed link order can leave symbols unresolved.
 target_link_libraries(${PROJECT_NAME} PRIVATE godot::cpp)
+
+# Link the Windows foreground API.
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE user32)
+endif ()
 if (CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED)
     target_link_libraries(${PROJECT_NAME} PRIVATE
             "$<LINK_GROUP:RESCAN,rd_framework_cpp,rd_core_cpp,rd_framework_cpp_util>")
