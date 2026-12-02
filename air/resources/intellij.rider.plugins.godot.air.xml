@@ -1,0 +1,15 @@
+<idea-plugin>
+  <!-- region Generated dependencies - run `Generate Product Layouts` to regenerate -->
+  <dependencies>
+    <plugin id="com.intellij.rider.godot"/>
+    <module name="intellij.air.frontend.prompt.api"/>
+    <module name="intellij.libraries.rd.core"/>
+    <module name="intellij.libraries.rd.framework"/>
+    <module name="intellij.platform.core"/>
+  </dependencies>
+  <!-- endregion -->
+
+  <extensions defaultExtensionNs="com.intellij.rider.godot">
+    <modelListener implementation="com.jetbrains.rider.plugins.godot.air.GodotAirModelListener" os="windows"/>
+  </extensions>
+</idea-plugin>
