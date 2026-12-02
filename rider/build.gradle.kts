@@ -62,6 +62,8 @@ dependencies {
             "intellij.rider.debugger.shared",
             "intellij.rd.client", "intellij.rider.rdclient.dotnet", "intellij.rider.shared"
         )
+        // Package Air separately without putting it on the main compile classpath.
+        pluginModule(runtimeOnly(project(":air")))
         testFramework(TestFrameworkType.Bundled)
         testFramework(TestFrameworkType.JUnit5, libs.versions.riderSdk.map { "RIDER-$it" })
     }
@@ -99,6 +101,7 @@ sourceSets {
         kotlin.srcDir("src/rider/generated/kotlin")
         kotlin.srcDir("src/rider/main/kotlin")
         resources.srcDir("src/rider/main/resources")
+        resources.exclude("META-INF/plugin.xml")
     }
 }
 

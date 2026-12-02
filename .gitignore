@@ -13,6 +13,8 @@ rider/protocol/build
 rider/classes
 rider/nuget
 
+air/build
+
 gdscript/.intellijPlatform
 gdscript/build
 gdscript/protocol/build

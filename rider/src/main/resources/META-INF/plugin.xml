@@ -48,7 +48,9 @@
     <module name="intellij.rider.shared"/>
     <!-- endregion -->
   </dependencies>
-  <content namespace="jetbrains"/>
+  <content namespace="jetbrains">
+    <module name="intellij.rider.plugins.godot.air"/>
+  </content>
 
   <extensionPoints>
     <extensionPoint name="modelListener"
