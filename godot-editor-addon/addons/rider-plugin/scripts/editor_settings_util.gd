@@ -47,9 +47,9 @@ static func resolve_rider_executable(path: String) -> String:
 		return normalized_path.path_join("Contents").path_join("MacOS").path_join("rider")
 	return path
 
-# Godot .NET tooling (JetBrains.Rider.PathLocator) expects the .app bundle on macOS,
-# it launches Rider via `open -n <path>` and reads build.txt/product-info.json from the bundle.
-static func resolve_dotnet_editor_path(path: String) -> String:
+# On macOS both external editor settings store the .app bundle: OS.create_process opens it via NSWorkspace,
+# `JetBrains.Rider.PathLocator` launches it via `open -n <path>` and reads build.txt/product-info.json from it.
+static func resolve_app_bundle_path(path: String) -> String:
 	if OS.get_name() != "macOS":
 		return path
 	var normalized_path := path.trim_suffix("/")
@@ -88,7 +88,7 @@ static func is_dotnet_external_editor_rider(rider_path: String) -> bool:
 	return (is_rider_path(rider_path)
 		and has_dotnet_external_editor()
 		and editor_settings.get_setting(DOTNET_EXTERNAL_EDITOR_SETTING) == _get_dotnet_rider_editor_id()
-		and editor_settings.get_setting(DOTNET_EDITOR_PATH_SETTING) == resolve_dotnet_editor_path(rider_path))
+		and editor_settings.get_setting(DOTNET_EDITOR_PATH_SETTING) == resolve_app_bundle_path(rider_path))
 
 static func set_dotnet_external_editor_rider(rider_path: String, is_enabled: bool) -> void:
 	var editor_settings := EditorInterface.get_editor_settings()
@@ -98,7 +98,7 @@ static func set_dotnet_external_editor_rider(rider_path: String, is_enabled: boo
 		if rider_path.is_empty():
 			return
 		editor_settings.set_setting(DOTNET_EXTERNAL_EDITOR_SETTING, _get_dotnet_rider_editor_id())
-		editor_settings.set_setting(DOTNET_EDITOR_PATH_SETTING, resolve_dotnet_editor_path(rider_path))
+		editor_settings.set_setting(DOTNET_EDITOR_PATH_SETTING, resolve_app_bundle_path(rider_path))
 	else:
 		editor_settings.set_setting(DOTNET_EXTERNAL_EDITOR_SETTING,
 			editor_settings.property_get_revert(DOTNET_EXTERNAL_EDITOR_SETTING))
@@ -108,7 +108,7 @@ static func set_dotnet_external_editor_rider(rider_path: String, is_enabled: boo
 static func apply_rider_to_editors(rider_path: String) -> void:
 	if rider_path.is_empty():
 		return
-	set_external_editor_path(rider_path)
+	set_external_editor_path(resolve_app_bundle_path(rider_path))
 	set_dotnet_external_editor_rider(rider_path, true)
 
 static func clear_rider_from_editors() -> void:
@@ -154,7 +154,8 @@ static func register_rider_installations(installations: Array, selected_index: i
 	var editor_settings := EditorInterface.get_editor_settings()
 	var entries: Array = ["-"]
 	for element in installations:
-		var display_name: String = element.get("display", "")
+		var path: String = element.get("path", "")
+		var display_name: String = element.get("display", "").trim_suffix(path) + resolve_app_bundle_path(path)
 		entries.append(_escape_enum_label(display_name))
 	editor_settings.set(EXTERNAL_EDITOR_SETTING, selected_index)
 	editor_settings.add_property_info({

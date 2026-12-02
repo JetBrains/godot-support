@@ -15,7 +15,7 @@ var _last_exec_path: String = ""
 
 func start_search() -> void:
 	var editor_settings := EditorInterface.get_editor_settings()
-	_last_exec_path = EditorSettingsUtil.get_external_editor_path()
+	_convert_exec_path_to_app_bundle(EditorSettingsUtil.get_external_editor_path())
 	var settings_changed := editor_settings.settings_changed
 	if not settings_changed.is_connected(_on_selection_changed):
 		settings_changed.connect(_on_selection_changed)
@@ -69,13 +69,13 @@ func _apply_installation(index: int) -> bool:
 	var new_path: String = _installations_found[index].get("path", "")
 	if new_path.is_empty():
 		return false
-	_last_exec_path = new_path
+	_last_exec_path = EditorSettingsUtil.resolve_app_bundle_path(new_path)
 	EditorSettingsUtil.apply_rider_to_editors(new_path)
 	return true
 
 func find_installation(path: String) -> int:
 	for index in _installations_found.size():
-		if _installations_found[index].get("path", "") == path:
+		if EditorSettingsUtil.resolve_app_bundle_path(_installations_found[index].get("path", "")) == EditorSettingsUtil.resolve_app_bundle_path(path):
 			return index
 	return -1
 
@@ -115,9 +115,15 @@ func _on_selection_changed() -> void:
 
 	_apply_installation(selected_index - 1)
 
+func _convert_exec_path_to_app_bundle(path: String) -> String:
+	_last_exec_path = EditorSettingsUtil.resolve_app_bundle_path(path) if EditorSettingsUtil.is_rider_path(path) else path
+	if _last_exec_path != path:
+		EditorInterface.get_editor_settings().set_setting(EditorSettingsUtil.EXEC_PATH_SETTING, _last_exec_path)
+	return _last_exec_path
+
 func _on_external_editor_path_changed(path: String) -> void:
 	var previous_path := _last_exec_path
-	_last_exec_path = path
+	path = _convert_exec_path_to_app_bundle(path)
 	if EditorInterface.get_editor_settings().has_setting(EditorSettingsUtil.EXTERNAL_EDITOR_SETTING):
 		var selected_index := _index_for_exec_path()
 		_last_selected_index = selected_index

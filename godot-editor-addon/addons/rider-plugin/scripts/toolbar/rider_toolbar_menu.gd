@@ -219,13 +219,12 @@ func _start_rider() -> void:
 	var external_editor_path := EditorSettingsUtil.get_external_editor_path()
 	if not EditorSettingsUtil.is_rider_path(external_editor_path):
 		return
-	var rider_executable_path := EditorSettingsUtil.resolve_rider_executable(external_editor_path)
 	var target := _get_solution_path()
 	if target.is_empty():
 		# GDScript-only project or the solution is not generated yet: open the project folder.
 		target = ProjectSettings.globalize_path("res://")
-	if OS.create_process(rider_executable_path, PackedStringArray([target])) < 0:
-		push_warning("Failed to start Rider using external editor path: %s" % rider_executable_path)
+	if OS.create_process(external_editor_path, PackedStringArray([target])) < 0:
+		push_warning("Failed to start Rider using external editor path: %s" % external_editor_path)
 
 # Mirrors GodotSharpDirs.ProjectSlnPath: <solution_directory>/<assembly_name>.sln
 func _get_solution_path() -> String:
