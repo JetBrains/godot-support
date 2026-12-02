@@ -25,7 +25,11 @@ void RdSession::set_connection_callback(const std::function<void(bool is_connect
 	if (!socket_def || !wire) {
 		return;
 	}
-	wire->connected.advise(socket_def->lifetime, callback);
+	// The wire updates its connection state on the socket thread.
+	wire->connected.advise(socket_def->lifetime, [this, callback](bool is_connected) {
+		client_connected.store(is_connected);
+		callback(is_connected);
+	});
 }
 
 void RdSession::teardown() noexcept {

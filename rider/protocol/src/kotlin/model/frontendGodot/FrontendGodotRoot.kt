@@ -57,6 +57,7 @@ object FrontendGodotModel : Ext(FrontendGodotRoot) {
                     "For files that cannot be opened, will be highlighted inside the filesystem dock."
             )
         source("openInRider", PredefinedType.string).doc("Opens a given file in Rider editor.")
+        source("requestPrompt", PredefinedType.void).doc("Requests the Air prompt in Rider.")
 
         source("currentSceneChange", PredefinedType.string).doc("Used for syncing what scene Godot has currently opened.")
 
@@ -68,6 +69,7 @@ object FrontendGodotModel : Ext(FrontendGodotRoot) {
         sink("stopPlayingScene", PredefinedType.void).doc("Stops the scene that is currently being played.")
 
         property("godotPID", PredefinedType.long).doc("Connected GODOT PID")
+        property("riderProcessId", PredefinedType.long).doc("The process ID of the Rider client.")
 
         const(
             "portFilename",

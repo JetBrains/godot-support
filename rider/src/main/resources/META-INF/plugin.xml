@@ -50,6 +50,12 @@
   </dependencies>
   <content namespace="jetbrains"/>
 
+  <extensionPoints>
+    <extensionPoint name="modelListener"
+                    interface="com.jetbrains.rider.plugins.godot.rd.GodotRdModelListener"
+                    dynamic="true"/>
+  </extensionPoints>
+
   <actions>
     <action id="Godot-RD.OpenInGodot"
             class="com.jetbrains.rider.plugins.godot.rd.OpenInGodotAction"
