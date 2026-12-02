@@ -5,6 +5,7 @@ Development guidelines for the Godot support under `dotnet/Plugins/godot-support
 | Folder | Bazel target | Namespace |
 | --- | --- | --- |
 | `rider/` | `//dotnet/Plugins:rider-plugins-godot` | `com.jetbrains.rider.plugins.godot` |
+| `air/` (optional Air prompt integration content module) | `//dotnet/Plugins:rider-plugins-godot-air` | `com.jetbrains.rider.plugins.godot.air` |
 | `community/` | `//dotnet/Plugins:rider-plugins-godot-community` | `com.jetbrains.rider.godot.community` |
 | `gdscript/` | `//dotnet/Plugins:rider-plugins-godot-gdscript` | `gdscript`, `tscn`, `config`, `project`, `common` |
 | `resharper/` | a .NET project | `JetBrains.ReSharper.Plugins.Godot` |
