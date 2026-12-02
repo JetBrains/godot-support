@@ -88,12 +88,14 @@ protected:
     // fields
     rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInGodot_;
     rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInRider_;
+    rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> requestPrompt_;
     rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> currentSceneChange_;
     rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> prepareDebugSession_;
     rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugLaunchFailed_;
     rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugSceneStopped_;
     rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> stopPlayingScene_;
     rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> godotPID_;
+    rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> riderProcessId_;
     
 
 private:
@@ -102,7 +104,7 @@ private:
 
 public:
     // primary ctor
-    FrontendGodotModel(rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInGodot_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInRider_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> currentSceneChange_, rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> prepareDebugSession_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugLaunchFailed_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugSceneStopped_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> stopPlayingScene_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> godotPID_);
+    FrontendGodotModel(rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInGodot_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInRider_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> requestPrompt_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> currentSceneChange_, rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> prepareDebugSession_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugLaunchFailed_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugSceneStopped_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> stopPlayingScene_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> godotPID_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> riderProcessId_);
     
     // default ctors and dtors
     
@@ -127,12 +129,14 @@ public:
     // getters
     rd::ISource<std::wstring> const & get_openInGodot() const;
     rd::ISignal<std::wstring> const & get_openInRider() const;
+    rd::ISignal<rd::Void> const & get_requestPrompt() const;
     rd::ISignal<std::wstring> const & get_currentSceneChange() const;
     rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> const & get_prepareDebugSession() const;
     rd::ISignal<std::wstring> const & get_debugLaunchFailed() const;
     rd::ISignal<std::wstring> const & get_debugSceneStopped() const;
     rd::ISource<rd::Void> const & get_stopPlayingScene() const;
     rd::IProperty<int64_t> const & get_godotPID() const;
+    rd::IProperty<int64_t> const & get_riderProcessId() const;
     
     // intern
 

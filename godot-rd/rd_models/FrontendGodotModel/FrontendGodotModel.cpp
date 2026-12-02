@@ -51,12 +51,13 @@ constexpr rd::wstring_view FrontendGodotModel::modelHashKey;
 void FrontendGodotModel::initialize()
 {
     godotPID_.optimize_nested = true;
-    serializationHash = -7377247151565289175L;
+    riderProcessId_.optimize_nested = true;
+    serializationHash = 7175027923362070790L;
 }
 // primary ctor
-FrontendGodotModel::FrontendGodotModel(rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInGodot_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInRider_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> currentSceneChange_, rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> prepareDebugSession_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugLaunchFailed_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugSceneStopped_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> stopPlayingScene_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> godotPID_) :
+FrontendGodotModel::FrontendGodotModel(rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInGodot_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> openInRider_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> requestPrompt_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> currentSceneChange_, rd::RdCall<rd::Void, DebugSession, rd::Polymorphic<rd::Void>, rd::Polymorphic<DebugSession>> prepareDebugSession_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugLaunchFailed_, rd::RdSignal<std::wstring, rd::Polymorphic<std::wstring>> debugSceneStopped_, rd::RdSignal<rd::Void, rd::Polymorphic<rd::Void>> stopPlayingScene_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> godotPID_, rd::RdProperty<int64_t, rd::Polymorphic<int64_t>> riderProcessId_) :
 rd::RdExtBase()
-,openInGodot_(std::move(openInGodot_)), openInRider_(std::move(openInRider_)), currentSceneChange_(std::move(currentSceneChange_)), prepareDebugSession_(std::move(prepareDebugSession_)), debugLaunchFailed_(std::move(debugLaunchFailed_)), debugSceneStopped_(std::move(debugSceneStopped_)), stopPlayingScene_(std::move(stopPlayingScene_)), godotPID_(std::move(godotPID_))
+,openInGodot_(std::move(openInGodot_)), openInRider_(std::move(openInRider_)), requestPrompt_(std::move(requestPrompt_)), currentSceneChange_(std::move(currentSceneChange_)), prepareDebugSession_(std::move(prepareDebugSession_)), debugLaunchFailed_(std::move(debugLaunchFailed_)), debugSceneStopped_(std::move(debugSceneStopped_)), stopPlayingScene_(std::move(stopPlayingScene_)), godotPID_(std::move(godotPID_)), riderProcessId_(std::move(riderProcessId_))
 {
     initialize();
 }
@@ -74,12 +75,14 @@ void FrontendGodotModel::init(rd::Lifetime lifetime) const
     rd::RdExtBase::init(lifetime);
     bindPolymorphic(openInGodot_, lifetime, this, "openInGodot");
     bindPolymorphic(openInRider_, lifetime, this, "openInRider");
+    bindPolymorphic(requestPrompt_, lifetime, this, "requestPrompt");
     bindPolymorphic(currentSceneChange_, lifetime, this, "currentSceneChange");
     bindPolymorphic(prepareDebugSession_, lifetime, this, "prepareDebugSession");
     bindPolymorphic(debugLaunchFailed_, lifetime, this, "debugLaunchFailed");
     bindPolymorphic(debugSceneStopped_, lifetime, this, "debugSceneStopped");
     bindPolymorphic(stopPlayingScene_, lifetime, this, "stopPlayingScene");
     bindPolymorphic(godotPID_, lifetime, this, "godotPID");
+    bindPolymorphic(riderProcessId_, lifetime, this, "riderProcessId");
 }
 // identify
 void FrontendGodotModel::identify(const rd::Identities &identities, rd::RdId const &id) const
@@ -87,12 +90,14 @@ void FrontendGodotModel::identify(const rd::Identities &identities, rd::RdId con
     rd::RdBindableBase::identify(identities, id);
     identifyPolymorphic(openInGodot_, identities, id.mix(".openInGodot"));
     identifyPolymorphic(openInRider_, identities, id.mix(".openInRider"));
+    identifyPolymorphic(requestPrompt_, identities, id.mix(".requestPrompt"));
     identifyPolymorphic(currentSceneChange_, identities, id.mix(".currentSceneChange"));
     identifyPolymorphic(prepareDebugSession_, identities, id.mix(".prepareDebugSession"));
     identifyPolymorphic(debugLaunchFailed_, identities, id.mix(".debugLaunchFailed"));
     identifyPolymorphic(debugSceneStopped_, identities, id.mix(".debugSceneStopped"));
     identifyPolymorphic(stopPlayingScene_, identities, id.mix(".stopPlayingScene"));
     identifyPolymorphic(godotPID_, identities, id.mix(".godotPID"));
+    identifyPolymorphic(riderProcessId_, identities, id.mix(".riderProcessId"));
 }
 // getters
 rd::ISource<std::wstring> const & FrontendGodotModel::get_openInGodot() const
@@ -110,6 +115,14 @@ rd::ISignal<std::wstring> const & FrontendGodotModel::get_openInRider() const
      * Opens a given file in Rider editor.
      */
     return openInRider_;
+}
+rd::ISignal<rd::Void> const & FrontendGodotModel::get_requestPrompt() const
+{
+    
+    /**
+     * Requests the Air prompt in Rider.
+     */
+    return requestPrompt_;
 }
 rd::ISignal<std::wstring> const & FrontendGodotModel::get_currentSceneChange() const
 {
@@ -159,6 +172,14 @@ rd::IProperty<int64_t> const & FrontendGodotModel::get_godotPID() const
      */
     return godotPID_;
 }
+rd::IProperty<int64_t> const & FrontendGodotModel::get_riderProcessId() const
+{
+    
+    /**
+     * The process ID of the Rider client.
+     */
+    return riderProcessId_;
+}
 // intern
 // equals trait
 // equality operators
@@ -181,6 +202,9 @@ std::string FrontendGodotModel::toString() const
     res += "\topenInRider = ";
     res += rd::to_string(openInRider_);
     res += '\n';
+    res += "\trequestPrompt = ";
+    res += rd::to_string(requestPrompt_);
+    res += '\n';
     res += "\tcurrentSceneChange = ";
     res += rd::to_string(currentSceneChange_);
     res += '\n';
@@ -198,6 +222,9 @@ std::string FrontendGodotModel::toString() const
     res += '\n';
     res += "\tgodotPID = ";
     res += rd::to_string(godotPID_);
+    res += '\n';
+    res += "\triderProcessId = ";
+    res += rd::to_string(riderProcessId_);
     res += '\n';
     return res;
 }

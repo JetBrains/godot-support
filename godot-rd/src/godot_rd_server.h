@@ -43,6 +43,13 @@ class GodotRdServer : public RefCounted {
 
 	static GodotRdExtension *get_extension();
 	void toggle_debug_current_scene();
+	void request_prompt();
+	void report_prompt_offline();
+#ifdef _WIN32
+	// Lets Rider take the foreground before a request that focuses Rider.
+	// Returns a diagnostic on failure, or an empty string on success.
+	std::string focus_handoff_for_windows(const char *feature);
+#endif
 	void report_debug_session_event(
 			size_t starting_id,
 			const std::wstring &session_id,

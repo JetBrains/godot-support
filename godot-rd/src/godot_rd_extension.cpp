@@ -6,15 +6,27 @@
 #include "godot_cpp/classes/editor_interface.hpp"
 #include "godot_cpp/classes/editor_settings.hpp"
 #include "godot_cpp/classes/file_system_dock.hpp"
-#include "godot_cpp/classes/input_event.hpp"
+#include "godot_cpp/classes/input_event_key.hpp"
+#include "godot_cpp/classes/input_event_mouse_button.hpp"
 #include "godot_cpp/classes/os.hpp"
 #include "godot_cpp/classes/project_settings.hpp"
 #include "godot_cpp/classes/resource_loader.hpp"
+#include "godot_cpp/classes/scene_tree.hpp"
 #include "godot_cpp/classes/script.hpp"
+#include "godot_cpp/classes/time.hpp"
 #include "godot_cpp/classes/viewport.hpp"
+#include "godot_cpp/classes/window.hpp"
 
 
 GodotRdExtension *GodotRdExtension::singleton = nullptr;
+
+namespace {
+// Checks for a press of Ctrl with no other modifier.
+bool is_plain_ctrl_press(const Ref<InputEventKey> &p_key) {
+	return p_key->get_keycode() == KEY_CTRL && !p_key->is_shift_pressed() && !p_key->is_alt_pressed() &&
+			!p_key->is_meta_pressed();
+}
+} // namespace
 
 void GodotRdExtension::_enter_tree() {
 	singleton = this;
@@ -27,14 +39,95 @@ void GodotRdExtension::_enter_tree() {
 	debug_cs_shortcut->set_name("Debug current scene with Rider (C#)");
 	EditorInterface::get_singleton()->get_editor_settings()->add_shortcut(debug_current_scene_signal_id
 			, debug_cs_shortcut);
+
+	// Like Unreal, enable Ctrl+Ctrl only on Windows because the Air prompt overlay is only available there.
+#ifdef _WIN32
+	// Watch both existing windows and windows that enter the tree later.
+	auto *tree = get_tree();
+	tree->connect("node_added", callable_mp(this, &GodotRdExtension::watch_window));
+	tree->connect("node_removed", callable_mp(this, &GodotRdExtension::unwatch_window));
+	watch_existing_windows(tree->get_root());
+#endif
 }
 
 void GodotRdExtension::_exit_tree() {
+#ifdef _WIN32
+	auto *tree = get_tree();
+	tree->disconnect("node_added", callable_mp(this, &GodotRdExtension::watch_window));
+	tree->disconnect("node_removed", callable_mp(this, &GodotRdExtension::unwatch_window));
+	while (!watched_windows.empty()) {
+		unwatch_window(*watched_windows.begin());
+	}
+	last_ctrl_press_ms.reset();
+	prompt_requested = false;
+#endif
+
 	clear_debug_scene_stopped_callback();
 	disconnect("scene_saved", callable_mp(this, &GodotRdExtension::_scene_saved));
 	if (singleton == this) {
 		singleton = nullptr;
 	}
+}
+
+void GodotRdExtension::watch_existing_windows(Node *p_node) {
+	if (!p_node->is_inside_tree()) {
+		return;
+	}
+	watch_window(p_node);
+	for (int i = 0; i < p_node->get_child_count(true); ++i) {
+		watch_existing_windows(p_node->get_child(i, true));
+	}
+}
+
+void GodotRdExtension::watch_window(Node *p_node) {
+	auto *window = Object::cast_to<Window>(p_node);
+	if (window == nullptr || window->is_embedded() || !watched_windows.insert(window).second) {
+		return;
+	}
+	// Observe input before the viewport routes shortcuts. Include clicks in custom decorations.
+	const auto callback = callable_mp(this, &GodotRdExtension::on_watched_window_input);
+	window->connect("window_input", callback);
+	window->connect("nonclient_window_input", callback);
+}
+
+void GodotRdExtension::unwatch_window(Node *p_node) {
+	auto *window = Object::cast_to<Window>(p_node);
+	if (window == nullptr || watched_windows.erase(window) == 0) {
+		return;
+	}
+	const auto callback = callable_mp(this, &GodotRdExtension::on_watched_window_input);
+	window->disconnect("window_input", callback);
+	window->disconnect("nonclient_window_input", callback);
+}
+
+void GodotRdExtension::on_watched_window_input(const Ref<InputEvent> &p_event) {
+	// The outer window already reports input that it sends to an embedded window.
+	if (p_event.is_null() || !p_event->is_pressed() || p_event->is_echo()) {
+		return;
+	}
+
+	// Other events, for example a joypad press, do not affect the gesture.
+	const Ref<InputEventKey> key = p_event;
+	const Ref<InputEventMouseButton> mouse_button = p_event;
+	if (key.is_null() && mouse_button.is_null()) {
+		return;
+	}
+
+	// A click or a press of another key breaks the gesture.
+	if (key.is_null() || !is_plain_ctrl_press(key)) {
+		last_ctrl_press_ms.reset();
+		prompt_requested = false;
+		return;
+	}
+
+	const auto now = Time::get_singleton()->get_ticks_msec();
+	if (!last_ctrl_press_ms || now - *last_ctrl_press_ms > ctrl_ctrl_max_interval_ms) {
+		prompt_requested = false;
+	} else if (!prompt_requested) {
+		prompt_requested = true;
+		emit_signal(request_prompt_signal);
+	}
+	last_ctrl_press_ms = now;
 }
 
 void GodotRdExtension::_shortcut_input(const Ref<InputEvent> &p_event) {
@@ -278,5 +371,6 @@ void GodotRdExtension::scene_saved(const String &path) {
 }
 
 void GodotRdExtension::_bind_methods() {
+	ADD_SIGNAL(MethodInfo(request_prompt_signal));
 	ADD_SIGNAL(MethodInfo(debug_current_scene_signal));
 }

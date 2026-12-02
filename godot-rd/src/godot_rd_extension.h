@@ -8,6 +8,8 @@
 
 #include <array>
 #include <functional>
+#include <optional>
+#include <unordered_set>
 
 using namespace godot;
 
@@ -15,11 +17,15 @@ class GodotRdExtension : public EditorPlugin {
 	GDCLASS(GodotRdExtension, EditorPlugin)
 	static constexpr std::array<const char *, 4> editable_extensions{ "tres", "res", "gdshader", "gdshaderinc" };
 	static constexpr auto debug_current_scene_signal_id = "rider_addon/debug_current_scene_in_rider_(c#)";
+	static constexpr uint64_t ctrl_ctrl_max_interval_ms = 500;
 	// The instance of an editor plugin is created and owned by the editor, so it is published here for the
 	// classes which are not plugins themselves.
 	static GodotRdExtension *singleton;
 
 	std::function<void(Node *)> new_node_opened;
+	std::unordered_set<Window *> watched_windows;
+	std::optional<uint64_t> last_ctrl_press_ms;
+	bool prompt_requested = false;
 	mutable std::function<void()> debug_scene_stopped_callback;
 	// The variables from Rider for the game process of the current debug launch.
 	Dictionary launch_environment;
@@ -33,10 +39,15 @@ class GodotRdExtension : public EditorPlugin {
 	void _apply_launch_environment() const;
 	void restore_launch_environment() const;
 
+	void watch_existing_windows(Node *p_node);
+	void watch_window(Node *p_node);
+	void unwatch_window(Node *p_node);
+	void on_watched_window_input(const Ref<InputEvent> &p_event);
 	void _scene_saved(const String &);
 	void report_debug_scene_stopped() const;
 
 public:
+	static constexpr auto request_prompt_signal = "prompt_requested";
 	static constexpr auto debug_current_scene_signal = "debug_current_scene_in_rider_requested";
 
 	void set_new_node_opened_callback(std::function<void(Node *)> callback);
