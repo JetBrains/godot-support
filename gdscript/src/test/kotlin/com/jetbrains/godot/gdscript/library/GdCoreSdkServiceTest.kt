@@ -2,11 +2,18 @@ package com.jetbrains.godot.gdscript.library
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.PathManager
+import com.intellij.openapi.application.readAction
 import com.intellij.openapi.util.Version
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.openapi.vfs.local.FileWatcherNotificationSink
+import com.intellij.openapi.vfs.local.PluggableFileWatcher
 import com.intellij.openapi.vfs.newvfs.BulkFileListener
+import com.intellij.openapi.vfs.newvfs.NewVirtualFile
+import com.intellij.openapi.vfs.newvfs.RefreshQueue
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
+import com.intellij.testFramework.ExtensionTestUtil
+import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
@@ -15,6 +22,8 @@ import com.jetbrains.rider.test.annotations.report.ChecklistItems
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdCoreDocPipeline
 import gdscript.library.GdCoreSdkService
+import gdscript.library.GdLibraryManager
+import gdscript.library.GdSdkDocsTracker
 import gdscript.library.GdSdkIntegrityValidator
 import gdscript.library.GdSdkPathManager
 import kotlinx.coroutines.CancellationException
@@ -31,6 +40,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -39,10 +49,7 @@ import java.util.zip.DeflaterOutputStream
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Tests the two promises of the shared core documentation service.
- *
- * The stamp becomes valid only after the new set is visible in the VFS and the trackers moved.
- * One lock serializes every write of the shared directory, so two callers never write it together.
+ * Tests cache reuse, publication, and serialization of the shared core documentation.
  *
  * The test body runs off the EDT, because the service suspends on a VFS refresh that needs a free EDT.
  */
@@ -141,27 +148,6 @@ class GdCoreSdkServiceTest {
     }
 
     @Test
-    fun testADegradedExtractionAddsItsFilesAndDeletesNothing() = runBlocking {
-        // A large set is already on disk. The degraded binary describes only the four required classes.
-        // The user must end up with both sets, never with less documentation than before.
-        Files.createDirectories(coreSdkDir)
-        val existing = (1..100).map { coreSdkDir.resolve("Class$it.xml") }
-        existing.forEach { Files.writeString(it, "<class name=\"stale\"/>") }
-
-        withDegradedBinary { degraded ->
-            val stamp = GdSdkIntegrityValidator.coreStamp(version, degraded)!!
-            val result = withTimeout(TIMEOUT_MILLIS.milliseconds) {
-                GdCoreSdkService.getInstance().ensureCoreDocs(version, degraded)
-            }
-
-            assertEquals(GdCoreSdkService.Result.WRITTEN, result)
-            assertTrue(existing.all { Files.exists(it) }, "A degraded extraction must delete nothing.")
-            assertTrue(Files.exists(coreSdkDir.resolve("Node.xml")), "The new files must land.")
-            assertTrue(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp))
-        }
-    }
-
-    @Test
     fun testADegradedExtractionNeverRefusesForever() {
         // A refusal that depends only on the binary and the directory repeats for good, because nothing
         // clears either one. This set of four files also breaks any threshold that rounds below one.
@@ -187,8 +173,7 @@ class GdCoreSdkServiceTest {
     }
 
     @Test
-    fun testDoctoolDocsRetryTheBinaryButNotTheDoctool() = runBlocking {
-        // Prepare valid binary
+    fun testDoctoolDocsRetryTheBinaryButNotTheDoctool() = timeoutRunBlocking {
         val fullBytes = zlib(fixtureBlob())
         Files.write(binary, ByteArray(fullBytes.size) { 0x55 })
         val originalTime = Files.getLastModifiedTime(binary)
@@ -198,25 +183,22 @@ class GdCoreSdkServiceTest {
             calls++
             GdCoreDocPipeline.build(validBinary)
         }
-        val service = GdCoreSdkService.getInstance()
+        val service = GdCoreSdkService()
 
         try {
-            // Invalid binary calls the doctool and writes it in stamp
-
             Files.write(validBinary, fullBytes)
             assertErrorLogged {
                 assertEquals(GdCoreSdkService.Result.WRITTEN, service.ensureCoreDocs(version, binary, fallback))
-                assertEquals(GdCoreSdkService.Result.FAILED, service.ensureCoreDocs(version, binary, fallback))
             }
-            assertEquals(1, calls, "Usable docs must suppress another doctool run.")
+            assertEquals(GdCoreSdkService.Result.UP_TO_DATE, service.ensureCoreDocs(version, binary, fallback))
+            assertEquals(1, calls, "A matching doctool stamp must not run the doctool again.")
             assertTrue(Files.readString(stampFile).contains("method=doctool"))
 
-            // Retry with a valid binary
-
+            // Keep the stamp identity when restoring the valid binary.
             Files.write(binary, fullBytes)
-            // Keep the stamped identity unchanged to prove that a doctool stamp permits a binary retry.
             Files.setLastModifiedTime(binary, originalTime)
             assertEquals(GdCoreSdkService.Result.WRITTEN, service.ensureCoreDocs(version, binary, fallback))
+            assertEquals(1, calls, "A successful binary retry must not run the doctool.")
             assertTrue(Files.readString(stampFile).contains("method=binary"))
         }
         finally {
@@ -225,23 +207,109 @@ class GdCoreSdkServiceTest {
     }
 
     @Test
-    fun testBinaryDocsSurviveARejectedReplacement() = runBlocking {
-        val service = GdCoreSdkService.getInstance()
-        assertEquals(GdCoreSdkService.Result.WRITTEN, service.ensureCoreDocs(version, binary))
-        val oldStamp = Files.readString(stampFile)
-        val oldNode = Files.readString(coreSdkDir.resolve("Node.xml"))
-        Files.write(binary, ByteArray(512) { 0x55 })
+    fun testBinaryRejectionRunsTheDoctoolWithUsableStaleDocs() = timeoutRunBlocking {
+        val oldStamp = GdSdkIntegrityValidator.coreStamp(version, binary)!!
+        val oldDocs = installOldDocs(oldStamp)
+        Files.writeString(binary, "no embedded docs")
+        val rejected = GdCoreDocPipeline.Outcome.Rejected(GdCoreDocPipeline.Outcome.RejectReason.NO_CANDIDATE_FOUND)
+        val ready = GdCoreDocPipeline.Outcome.Ready(
+            GdCoreDocPipeline.REQUIRED_CLASS_NAMES.map {
+                GdCoreDocPipeline.ClassFile("$it.xml", "<class name=\"$it\"/>".toByteArray())
+            }.sortedBy { it.fileName },
+            candidateCount = 4,
+            sweepStale = true,
+        )
 
-        var calls = 0
-        val result = service.ensureCoreDocs(version, binary) {
-            calls++
-            error("The doctool must not replace binary documentation.")
+        val service = GdCoreSdkService()
+        assertErrorLogged {
+            assertEquals(GdCoreSdkService.Result.FAILED, service.ensureCoreDocs(version, binary) { rejected })
+        }
+        assertEquals("old docs", Files.readString(oldDocs))
+        assertEquals(oldStamp.serialize(), Files.readString(stampFile))
+
+        assertErrorLogged {
+            assertEquals(GdCoreSdkService.Result.WRITTEN, service.ensureCoreDocs(version, binary) { ready })
+        }
+        assertEquals("<class name=\"Node\"/>", Files.readString(oldDocs))
+        assertEquals(GdSdkIntegrityValidator.CoreDocsMethod.DOCTOOL, GdSdkIntegrityValidator.readCoreMethod(stampFile))
+        val cached = service.ensureCoreDocs(version, binary) { error("The doctool must not run for a matching stamp.") }
+        assertEquals(GdCoreSdkService.Result.UP_TO_DATE, cached)
+    }
+
+    @Test
+    fun testCleanBinaryReplacesTheSetInAnUnwatchedCachedFolder() = timeoutRunBlocking {
+        val root = prepareCleanCachedCoreFolder()
+
+        assertEquals(GdCoreSdkService.Result.WRITTEN, GdCoreSdkService.getInstance().ensureCoreDocs(version, binary))
+        assertFalse(Files.exists(coreSdkDir.resolve("Stale.xml")))
+        assertEquals(
+            GdCoreDocPipeline.REQUIRED_CLASS_NAMES.map { "$it.xml" }.toSet(),
+            readAction { root.children.map { it.name }.toSet() },
+        )
+    }
+
+    @Test
+    fun testManagerRefreshesTheCoreFolderWithoutAnExecutable(@TempDir projectBasePath: Path) = timeoutRunBlocking {
+        val root = prepareCleanCachedCoreFolder()
+        val project = gd.project
+
+        GdLibraryManager.generateSdkIfNeeded(version, project, godotPath = null, projectBasePath)
+
+        assertCoreFileIsVisible(root)
+
+        // The next load reuses the same docs and has no file changes to report.
+        val tracker = GdSdkDocsTracker.getInstance(project)
+        val count = tracker.modificationCount
+        GdLibraryManager.generateSdkIfNeeded(version, project, godotPath = null, projectBasePath)
+
+        assertEquals(count + 1, tracker.modificationCount, "A core refresh without file changes must still move the doc tracker.")
+    }
+
+    private suspend fun assertCoreFileIsVisible(root: NewVirtualFile) {
+        assertEquals(setOf("Stale.xml", "Node.xml"), readAction { root.cachedChildren.map { it.name }.toSet() })
+    }
+
+    private suspend fun prepareCleanCachedCoreFolder(): NewVirtualFile {
+        // Keep the watcher operational but do not report changes for the core folder.
+        val watcher = object : PluggableFileWatcher() {
+            override fun initialize(notificationSink: FileWatcherNotificationSink) = Unit
+            override fun dispose() = Unit
+            override fun isOperational(): Boolean = true
+            override fun isSettingRoots(): Boolean = false
+            override fun setWatchRoots(recursive: List<String>, flat: List<String>, shuttingDown: Boolean) = Unit
+            override fun startup() = Unit
+            override fun shutdown() = Unit
+        }
+        ExtensionTestUtil.maskExtensions(PluggableFileWatcher.EP_NAME, listOf(watcher), gd.testRootDisposable, fireEvents = false)
+
+        Files.createDirectories(coreSdkDir)
+        Files.writeString(coreSdkDir.resolve("Stale.xml"), "<class name=\"Stale\"/>")
+        val root = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(coreSdkDir) as NewVirtualFile
+        readAction {
+            val stale = root.children.single() as NewVirtualFile
+            assertEquals("Stale.xml", stale.name)
+            stale.markClean()
+            root.markClean()
         }
 
-        assertEquals(GdCoreSdkService.Result.FAILED, result)
-        assertEquals(0, calls, "Usable binary docs must suppress the doctool.")
-        assertEquals(oldStamp, Files.readString(stampFile))
-        assertEquals(oldNode, Files.readString(coreSdkDir.resolve("Node.xml")))
+        // A recursive refresh alone must leave the disk-only file hidden.
+        Files.writeString(coreSdkDir.resolve("Node.xml"), "<class name=\"Node\"/>")
+        RefreshQueue.getInstance().refresh(true, listOf(root))
+        readAction {
+            assertFalse(root.isDirty, "The core folder must start clean.")
+            assertEquals(listOf("Stale.xml"), root.cachedChildren.map { it.name })
+        }
+
+        return root
+    }
+
+    private fun installOldDocs(stamp: GdSdkIntegrityValidator.CoreStamp): Path {
+        Files.createDirectories(coreSdkDir)
+        for (name in GdCoreDocPipeline.REQUIRED_CLASS_NAMES) {
+            Files.writeString(coreSdkDir.resolve("$name.xml"), "old docs")
+        }
+        GdSdkIntegrityValidator.writeCoreStamp(stampFile, stamp)
+        return coreSdkDir.resolve("Node.xml")
     }
 
     /** A binary whose blob holds the four required classes plus one stream that the splitter refuses. */

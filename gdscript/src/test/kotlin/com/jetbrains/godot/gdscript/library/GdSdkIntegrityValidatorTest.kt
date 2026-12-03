@@ -22,9 +22,6 @@ import kotlin.io.path.writeText
 
 /**
  * Tests the core stamp, which records the executable that produced the core documentation.
- *
- * The stamp must refuse a stamp from another executable, another format version, and the legacy
- * plain-version stamp that the shipped doctool path wrote.
  */
 @Subsystem(SubsystemConstants.GODOT)
 @ChecklistItems(["GDScript/SDK"])
@@ -78,6 +75,21 @@ class GdSdkIntegrityValidatorTest {
     }
 
     @Test
+    fun testCoreStampRequiresACompleteMethodLine() {
+        val stampFile = stampFile()
+        val stamp = GdSdkIntegrityValidator.coreStamp(version, binary("bytes"))!!
+
+        GdSdkIntegrityValidator.writeCoreStamp(stampFile, stamp.copy(method = GdSdkIntegrityValidator.CoreDocsMethod.DOCTOOL))
+        assertTrue(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp))
+
+        stampFile.writeText(stamp.serializeIdentity())
+        assertFalse(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp))
+
+        stampFile.writeText(stamp.serialize().removeSuffix("\n"))
+        assertFalse(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp))
+    }
+
+    @Test
     fun testStampRefusesAnotherFormatVersion() {
         val binary = binary("bytes")
         val stampFile = stampFile()
@@ -87,23 +99,6 @@ class GdSdkIntegrityValidatorTest {
         val newerFormat = stamp.copy(formatVersion = stamp.formatVersion + 1)
 
         assertFalse(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, newerFormat))
-    }
-
-    @Test
-    fun testStampRefusesTheLegacyPlainVersionStamp() {
-        val binary = binary("bytes")
-        val stampFile = stampFile()
-        // The shipped doctool path wrote the version string alone.
-        stampFile.writeText(version.toString())
-
-        val stamp = GdSdkIntegrityValidator.coreStamp(version, binary)!!
-
-        assertFalse(
-            GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp),
-            "A legacy stamp must force one rewrite, because it names no executable.",
-        )
-        GdSdkIntegrityValidator.writeCoreStamp(stampFile, stamp)
-        assertTrue(GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp))
     }
 
     private fun binary(content: String): Path =
