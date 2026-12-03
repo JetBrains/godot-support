@@ -65,9 +65,10 @@ object GdSdkIntegrityValidator {
         val binaryModifiedMillis: Long,
         val method: CoreDocsMethod = CoreDocsMethod.BINARY,
     ) {
-        fun serialize(): String =
-            "format=$formatVersion\nversion=$godotVersion\nbinarySize=$binarySize\nbinaryModified=$binaryModifiedMillis\n" +
-                "method=${method.name.lowercase()}\n"
+        fun serializeIdentity(): String =
+            "format=$formatVersion\nversion=$godotVersion\nbinarySize=$binarySize\nbinaryModified=$binaryModifiedMillis\n"
+
+        fun serialize(): String = serializeIdentity() + method.stampLine()
     }
 
     /** Reads the attributes of [binary] to create the coreStamp. Returns null when the attributes are unreadable. */
@@ -84,14 +85,31 @@ object GdSdkIntegrityValidator {
         null
     }
 
-    fun hasValidCoreStamp(stampFile: Path, expected: CoreStamp): Boolean {
-        if (!stampFile.exists()) return false
-        return try {
-            stampFile.readText() == expected.serialize()
-        } catch (_: Exception) {
-            false
+    fun hasValidCoreStamp(stampFile: Path, expected: CoreStamp): Boolean =
+        readMatchingCoreStamp(stampFile, expected) != null
+
+    /** Reads a stamp only when its identity matches and it has a complete method line. */
+    fun readMatchingCoreStamp(stampFile: Path, expected: CoreStamp): CoreStamp? {
+        val identity = expected.serializeIdentity()
+        val contents = try {
+            stampFile.readText()
+        }
+        catch (_: NoSuchFileException) {
+            return null
+        }
+        catch (e: Exception) {
+            rethrowControlFlowException(e)
+            thisLogger().warn("Cannot read the core documentation stamp $stampFile.", e)
+            return null
+        }
+        return when (contents) {
+            identity + CoreDocsMethod.BINARY.stampLine() -> expected.copy(method = CoreDocsMethod.BINARY)
+            identity + CoreDocsMethod.DOCTOOL.stampLine() -> expected.copy(method = CoreDocsMethod.DOCTOOL)
+            else -> null
         }
     }
+
+    private fun CoreDocsMethod.stampLine(): String = "method=${name.lowercase()}\n"
 
     /** Returns the method from the stamp, or null when the method is absent or unknown. */
     fun readCoreMethod(stampFile: Path): CoreDocsMethod? = try {
