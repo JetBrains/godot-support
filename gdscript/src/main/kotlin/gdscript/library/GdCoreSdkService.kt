@@ -8,6 +8,7 @@ import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.Version
 import com.intellij.openapi.vfs.VfsUtil.findFile
+import com.intellij.openapi.vfs.VfsUtil.markDirty
 import com.intellij.openapi.vfs.newvfs.RefreshQueue
 import com.intellij.serviceContainer.AlreadyDisposedException
 import gdscript.embeddedDocs.GdCoreDocPipeline
@@ -30,7 +31,7 @@ import java.nio.file.Path
  * for the same `major.minor` version while they point at different executables. The service is
  * application scoped, and its [mutex] serializes every write and every delete in that directory.
  * A successful write also moves the symbol tracker of every open project, because a project that
- * did not write still reads the directory.
+ * did not write still reads the directory. The service uses the stamp and the files on disk to select the extraction method.
  */
 @Service(Service.Level.APP)
 class GdCoreSdkService {
@@ -43,6 +44,12 @@ class GdCoreSdkService {
             val usable = GdCoreDocPipeline.REQUIRED_CLASS_NAMES.all { Files.isRegularFile(directory.resolve("$it.xml")) }
             return if (!usable) "none" else method?.name?.lowercase() ?: "unknown"
         }
+
+        // Name the method family, and the binary extractor when one produced the docs.
+        private fun describeMethod(method: CoreDocsMethod?, binaryExtractor: String?): String? {
+            val family = method?.name?.lowercase() ?: return null
+            return if (binaryExtractor == null) family else "$family ($binaryExtractor)"
+        }
     }
 
     /** Guards the shared core directory against every other project in this process. */
@@ -52,7 +59,7 @@ class GdCoreSdkService {
         /** The directory holds a new set. The service refreshed the VFS and moved the trackers. */
         WRITTEN,
 
-        /** The stamp matches the executable, so the directory needs no write. */
+        /** The stamp matches, and the service keeps the required class files. */
         UP_TO_DATE,
 
         /** The service wrote nothing. The previous set, if any, stays in use. */
@@ -61,7 +68,6 @@ class GdCoreSdkService {
 
     /**
      * Publishes checked core documentation under the shared lock and writes the stamp after the VFS refresh.
-     * A matching binary stamp skips extraction. A usable folder suppresses the doctool after a binary rejection.
      */
     suspend fun ensureCoreDocs(
         version: Version,
@@ -71,53 +77,66 @@ class GdCoreSdkService {
         val directory = GdSdkPathManager.getCoreSdkDir(version)
         val stampFile = GdSdkPathManager.getCoreSdkStampFile(version)
         val binary = godotPath
-        var exactMethod: String? = null
+        var binaryExtractor: String? = null
         var binaryRejection: String? = null
         var doctoolRan = false
 
         // Report the attempted method and the kind that readers can use.
-        suspend fun finish(result: Result, method: CoreDocsMethod?, reason: String? = null): Result {
+        suspend fun finish(result: Result, attemptedMethod: CoreDocsMethod?, reason: String? = null): Result {
             val kind = withContext(Dispatchers.IO) {
                 describeCoreDocs(directory, GdSdkIntegrityValidator.readCoreMethod(stampFile))
             }
-            val details = listOfNotNull(binaryRejection, reason).joinToString(", ")
-            val resultText = if (details.isEmpty()) result.toString() else "$result ($details)"
+            val tried = describeMethod(attemptedMethod, binaryExtractor) ?: "nothing"
+
+            // The service deletes the stamp before it writes a file.
+            // So on a failed load, a stamp describes the docs of an earlier load.
+            val docsInUse = when (kind) {
+                "none" -> "no docs"
+                "unknown" -> "docs of unknown origin"
+                else -> if (result == Result.FAILED) "earlier $kind docs" else "$kind docs"
+            }
+            val details = listOfNotNull(binaryRejection, reason, "binary=$binary").joinToString("; ")
             val warning = if (kind == "none") " GDScript types will not resolve." else ""
-            val message =
-                "Core documentation result=$resultText, method=${exactMethod ?: method?.name?.lowercase() ?: "unknown"}, kind=$kind, " +
-                    "binary=$binary, SDK version=$version.$warning"
+            val message = "Core documentation for Godot $version is $result: tried $tried, $docsInUse in use ($details).$warning"
             if (doctoolRan) thisLogger().error(message) else thisLogger().info(message)
             return result
         }
 
-        val previousMethod = withContext(Dispatchers.IO) { GdSdkIntegrityValidator.readCoreMethod(stampFile) }
         val stamp = withContext(Dispatchers.IO) { GdSdkIntegrityValidator.coreStamp(version, binary) }
         if (stamp == null) {
-            return@withLock finish(Result.FAILED, previousMethod, "cannot read binary attributes")
+            return@withLock finish(
+                Result.FAILED,
+                attemptedMethod = null,
+                reason = "cannot read the size and modification time of the binary",
+            )
         }
-        // 1. Cache hit: require the binary identity and the four required class files.
-        val hasRequiredClasses = withContext(Dispatchers.IO) {
-            GdCoreDocPipeline.REQUIRED_CLASS_NAMES.all { Files.isRegularFile(directory.resolve("$it.xml")) }
+
+        // 1. Cache hit: reuse matching binary docs. Retry the binary for matching doctool docs.
+        val matchingStamp = withContext(Dispatchers.IO) {
+            GdSdkIntegrityValidator.readMatchingCoreStamp(stampFile, stamp)?.takeIf {
+                GdCoreDocPipeline.REQUIRED_CLASS_NAMES.all { Files.isRegularFile(directory.resolve("$it.xml")) }
+            }
         }
-        if (hasRequiredClasses && withContext(Dispatchers.IO) { GdSdkIntegrityValidator.hasValidCoreStamp(stampFile, stamp) }) {
-            return@withLock finish(Result.UP_TO_DATE, CoreDocsMethod.BINARY)
+        if (matchingStamp?.method == CoreDocsMethod.BINARY) {
+            return@withLock finish(Result.UP_TO_DATE, attemptedMethod = null)
         }
 
         // 2. Try binary extraction to get full documentation.
-        var method = CoreDocsMethod.BINARY
-        val outcome = when (val extracted = withContext(Dispatchers.IO) {
+        val extracted = withContext(Dispatchers.IO) {
             GdCoreDocPipeline.build(binary, version) { coroutineContext.ensureActive() }
-        }) {
+        }
+
+        var method = CoreDocsMethod.BINARY
+        val outcome = when (extracted) {
             is GdCoreDocPipeline.Outcome.Ready -> extracted
             is GdCoreDocPipeline.Outcome.Rejected -> {
                 binaryRejection = "binary rejected: ${describeRejection(extracted)}"
 
-                // 3. Binary rejected: keep usable docs, or run the doctool fallback.
-                if (hasRequiredClasses && withContext(Dispatchers.IO) { Files.isRegularFile(stampFile) }) {
-                    return@withLock finish(Result.FAILED, method, "doctool skipped because usable docs exist")
+                // 3. Binary rejected: keep matching doctool docs, or run the doctool fallback.
+                if (matchingStamp?.method == CoreDocsMethod.DOCTOOL) {
+                    return@withLock finish(Result.UP_TO_DATE, attemptedMethod = CoreDocsMethod.BINARY)
                 }
                 method = CoreDocsMethod.DOCTOOL
-                exactMethod = "doctool"
                 doctoolRan = true
                 try {
                     doctool(binary)
@@ -135,8 +154,10 @@ class GdCoreSdkService {
 
             is GdCoreDocPipeline.Outcome.Ready -> outcome
         }
-        exactMethod = ready.method ?: exactMethod
-        ready.recoveryReport?.let { thisLogger().warn("$it (method=${method.name.lowercase()}, Godot $version, $binary)") }
+        binaryExtractor = ready.method
+        ready.recoveryReport?.let {
+            thisLogger().warn("$it (built by ${describeMethod(method, binaryExtractor)}, Godot $version, binary=$binary)")
+        }
 
         // 4. Publish in place, then refresh readers and write the stamp last.
         try {
@@ -151,6 +172,7 @@ class GdCoreSdkService {
             if (root == null) {
                 return@withLock finish(Result.FAILED, method, "publication failed: $directory is not visible in the VFS")
             } else {
+                markDirty(true, false, root)
                 RefreshQueue.getInstance().refresh(true, listOf(root))
                 currentCoroutineContext().ensureActive()
                 bumpOpenProjects()

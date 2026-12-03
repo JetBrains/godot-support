@@ -208,8 +208,17 @@ object GdLibraryManager {
     /**
      * Makes the doctool output visible to the VFS, then invalidates the symbol caches.
      */
-    private suspend fun refreshGeneratedDocs(project: Project, dirs: List<Path>): Boolean {
-        val roots = withContext(Dispatchers.IO) { dirs.mapNotNull { VfsUtil.findFile(it, true) } }
+    private suspend fun refreshGeneratedDocs(project: Project, dirs: List<Path>, coreDir: Path? = null): Boolean {
+        val roots = withContext(Dispatchers.IO) {
+            dirs.mapNotNull { dir ->
+                VfsUtil.findFile(dir, true)?.also { root ->
+                    // The core folder is outside the roots that the file watcher watches.
+                    // The VFS gets no events when the plugin writes there. A recursive refresh skips a clean folder.
+                    // Mark the folder dirty so the refresh reads it from disk again.
+                    if (dir == coreDir) VfsUtil.markDirty(true, false, root)
+                }
+            }
+        }
         if (roots.isEmpty()) {
             // Nothing became visible in the VFS, so invalidating the caches cannot change the result.
             thisLogger().warn("Godot doctool output is not visible in the VFS: ${dirs.joinToString { it.toString() }}")
@@ -431,10 +440,23 @@ object GdLibraryManager {
 
         // A core failure must not stop the GDExtension or singletons generation
         generateCoreDocsIfNeeded(version, resolvedGodotPath, dirsToRefresh)
-        val manifestsStamp = generateExtensionDocsIfNeeded(project, resolvedGodotPath, projectBasePath)
-        generateSingletonDocsIfNeeded(project, resolvedGodotPath, projectBasePath, version, manifestsStamp, dirsToRefresh)
 
-        if (dirsToRefresh.isNotEmpty()) refreshGeneratedDocs(project, dirsToRefresh)
+        suspend fun refreshPendingDirs() {
+            if (dirsToRefresh.isNotEmpty()) {
+                refreshGeneratedDocs(project, dirsToRefresh, coreDir = GdSdkPathManager.getCoreSdkDir(version))
+            }
+        }
+
+        try {
+            val manifestsStamp = generateExtensionDocsIfNeeded(project, resolvedGodotPath, projectBasePath)
+            generateSingletonDocsIfNeeded(project, resolvedGodotPath, projectBasePath, version, manifestsStamp, dirsToRefresh)
+        }
+        catch (e: Exception) {
+            rethrowControlFlowException(e)
+            refreshPendingDirs()
+            throw e
+        }
+        refreshPendingDirs()
     }
 
     private suspend fun generateCoreDocsIfNeeded(
