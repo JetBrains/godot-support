@@ -117,5 +117,6 @@ internal class GdUnavailableEvaluator : XDebuggerEvaluator() {
 
 private suspend fun discoverRunningDapPort(project: Project): Int? {
     val basePath = GodotCommunityUtil.getGodotProjectBasePath(project) ?: return null
-    return RunningGodotEditorDiscovery.findRunningGodotDapPort(basePath)
+    val godotExecutable = GodotCommunityUtil.getGodotExecutablePath(project) ?: return null
+    return RunningGodotEditorDiscovery.findRunningGodotDapPort(basePath, godotExecutable)
 }

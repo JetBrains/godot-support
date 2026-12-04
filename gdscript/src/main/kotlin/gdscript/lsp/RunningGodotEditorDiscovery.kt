@@ -3,10 +3,11 @@ package gdscript.lsp
 import com.intellij.diagnostic.rethrowControlFlowException
 import com.intellij.execution.process.OSProcessUtil
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.openapi.diagnostic.thisLogger
+import com.intellij.openapi.util.io.toNioPathOrNull
 import com.intellij.util.execution.ParametersListUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.annotations.VisibleForTesting
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -14,8 +15,9 @@ import java.nio.file.Paths
 /**
  * Detects a running Godot editor for the given Rider project by inspecting OS processes, and returns
  * the value of a requested `--<port-flag>` argument (e.g. `--lsp-port` or `--dap-port`), if any.
- * A process matches when its executable looks like Godot, it runs as an editor (`--editor` / `-e`),
- * it has the requested `--<port-flag> <port>`, and its `--path` exactly equals basePath.
+ * A process matches when its executable is the known Godot executable of the project, it runs as an
+ * editor (`--editor` / `-e`), it has the requested `--<port-flag> <port>`, and its `--path` exactly
+ * equals basePath.
  *
  * The point is to connect to an already-running editor for the same project instead of starting a
  * new one (or using a stale port from settings).
@@ -34,10 +36,12 @@ object RunningGodotEditorDiscovery {
     private val LOG = Logger.getInstance(RunningGodotEditorDiscovery::class.java)
 
     /** Convenience wrapper looking up `--lsp-port` of a running Godot editor for [basePath]. */
-    suspend fun findRunningGodotLspPort(basePath: Path): Int? = findRunningGodotPort(basePath, "--lsp-port")
+    suspend fun findRunningGodotLspPort(basePath: Path, godotExecutable: Path): Int? =
+        findRunningGodotPort(basePath, godotExecutable, "--lsp-port")
 
     /** Convenience wrapper looking up `--dap-port` of a running Godot editor for [basePath]. */
-    suspend fun findRunningGodotDapPort(basePath: Path): Int? = findRunningGodotPort(basePath, "--dap-port")
+    suspend fun findRunningGodotDapPort(basePath: Path, godotExecutable: Path): Int? =
+        findRunningGodotPort(basePath, godotExecutable, "--dap-port")
 
     /** Parsed information about a Godot process command-line that is relevant for editor discovery. */
     private data class GodotProcessArgs(val path: String?, val port: Int?, val isEditor: Boolean)
@@ -46,17 +50,19 @@ object RunningGodotEditorDiscovery {
      * Looks up a running Godot editor for [basePath] and returns the value of its [portFlag]
      * argument (e.g. `--lsp-port`, `--dap-port`), or `null` if no matching editor is found.
      *
+     * Only processes that run [godotExecutable] are considered.
      * Only processes whose `--path` exactly equals [basePath] are considered; processes without
      * `--path` are ignored (see class-level TODO).
      */
     @Suppress("DEPRECATION", "DEPRECATION_ERROR")
-    suspend fun findRunningGodotPort(basePath: Path, portFlag: String): Int? = withContext(Dispatchers.IO) {
+    suspend fun findRunningGodotPort(basePath: Path, godotExecutable: Path, portFlag: String): Int? = withContext(Dispatchers.IO) {
         OSProcessUtil.getProcessList().firstNotNullOfOrNull { processInfo ->
             try {
                 inspectGodotProcess(
-                    executableName = processInfo.executableName,
+                    executablePath = processInfo.executableCannonicalPath.orElse(null)?.toNioPathOrNull(),
                     commandLine = processInfo.commandLine,
                     args = processInfo.args,
+                    godotExecutable = godotExecutable,
                     basePath = basePath,
                     portFlag = portFlag,
                 )
@@ -69,14 +75,20 @@ object RunningGodotEditorDiscovery {
         }
     }
 
-    private fun inspectGodotProcess(
-        executableName: String,
+    @VisibleForTesting
+    internal fun inspectGodotProcess(
+        executablePath: Path?,
         commandLine: String,
         args: String,
+        godotExecutable: Path,
         basePath: Path,
         portFlag: String,
     ): Int? {
-        if (!isGodotProcess(executableName, commandLine)) return null
+        if (executablePath == null) {
+            LOG.warn("The OS reports no executable path for the process: $commandLine")
+            return null
+        }
+        if (executablePath != godotExecutable) return null
 
         val argv = godotArgsFromCommandLine(commandLine, args)
         if (argv.isEmpty()) return null
@@ -95,12 +107,6 @@ object RunningGodotEditorDiscovery {
         return processArgs.port
     }
 
-    private fun isGodotProcess(executableName: String, commandLine: String): Boolean {
-        if (looksLikeGodotExecutable(executableName)) return true
-        val firstToken = ParametersListUtil.parse(commandLine).firstOrNull() ?: return false
-        return looksLikeGodotExecutable(firstToken)
-    }
-
     /**
      * Builds the Godot argv (without the executable).
      * Prefers the process [args] field; falls back to parsing [commandLine].
@@ -114,10 +120,8 @@ object RunningGodotEditorDiscovery {
         val trimmedCommandLine = commandLine.trim()
         if (trimmedCommandLine.isEmpty()) return emptyList()
 
-        val tokens = ParametersListUtil.parse(trimmedCommandLine)
-        if (tokens.isEmpty()) return emptyList()
-        // Drop the executable token when present.
-        return if (looksLikeGodotExecutable(tokens.first())) tokens.drop(1) else tokens
+        // The first token is the executable.
+        return ParametersListUtil.parse(trimmedCommandLine).drop(1)
     }
 
     /**
@@ -137,16 +141,5 @@ object RunningGodotEditorDiscovery {
         val index = args.indexOf(flag)
         if (index < 0) return null
         return args.getOrNull(index + 1)
-    }
-
-    private fun looksLikeGodotExecutable(command: String): Boolean {
-        val name = try {
-            Paths.get(command).fileName?.toString()
-        }
-        catch (_: InvalidPathException) {
-            thisLogger().trace("Invalid path: $command")
-            command.substringAfterLast('/').substringAfterLast('\\')
-        } ?: return false
-        return name.startsWith("godot", ignoreCase = true)
     }
 }
