@@ -108,7 +108,10 @@ class GodotLspProjectService(val project: Project, scope: CoroutineScope) {
         }
 
         val basePath = GodotCommunityUtil.getGodotProjectBasePath(project)
-        val port = basePath?.let { RunningGodotEditorDiscovery.findRunningGodotLspPort(it) }
+        val godotExecutable = GodotCommunityUtil.getGodotExecutablePath(project)
+        val port = if (basePath != null && godotExecutable != null) {
+            RunningGodotEditorDiscovery.findRunningGodotLspPort(basePath, godotExecutable)
+        } else null
         if (port != null) {
             thisLogger().info("Reusing --lsp-port=$port from a running Godot editor for $basePath")
         }
