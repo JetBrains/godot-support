@@ -9,6 +9,7 @@ import com.jetbrains.rider.test.annotations.Subsystem
 import com.jetbrains.rider.test.annotations.report.ChecklistItems
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.inspection.GdMissingMatchBranchesInspection
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -93,6 +94,46 @@ class GdMissingMatchBranchesInspectionTest {
         """.trimMargin()
         )
         assertFalse(hasMissingEnumOptionsWarning())
+    }
+
+    @Test
+    fun testProjectEnumInUnnamedScriptNotWarnedWhenAllBranchesCovered() {
+        gd.fixture.configureByText(
+            "Test.gd", """
+            |enum State { IDLE, RUNNING, DONE }
+            |var s: State
+            |
+            |func f():
+            |	match s:
+            |		State.IDLE:
+            |			pass
+            |		State.RUNNING:
+            |			pass
+            |		State.DONE:
+            |			pass
+        """.trimMargin()
+        )
+        assertFalse(hasMissingEnumOptionsWarning())
+    }
+
+    @Test
+    fun testProjectEnumInUnnamedScriptFixAddsOnlyMissingBranches() {
+        gd.fixture.configureByText(
+            "Test.gd", """
+            |enum State { IDLE, RUNNING, DONE }
+            |var s: State
+            |
+            |func f():
+            |	match <caret>s:
+            |		State.IDLE:
+            |			pass
+        """.trimMargin()
+        )
+        assertTrue(hasMissingEnumOptionsWarning())
+        gd.fixture.launchAction(gd.fixture.findSingleIntention("Add missing statement branches"))
+        val branches = gd.fixture.editor.document.text.lines().map { it.trim() }
+            .filter { it.endsWith(":") && !it.startsWith("func") && !it.startsWith("match") }
+        assertEquals(listOf("State.IDLE:", "State.RUNNING:", "State.DONE:"), branches)
     }
 
     // Uses a project-declared property with an explicit qualified type hint to the SDK enum
