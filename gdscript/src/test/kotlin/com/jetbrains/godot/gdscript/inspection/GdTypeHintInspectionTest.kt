@@ -1,6 +1,10 @@
 package com.jetbrains.godot.gdscript.inspection
 
+import com.intellij.codeInspection.InspectionManager
+import com.intellij.codeInspection.ProblemsHolder
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.testFramework.junit5.TestApplication
+import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
@@ -84,5 +88,18 @@ class GdTypeHintInspectionTest {
 
         gd.fixture.launchAction(filtered[0])
         gd.fixture.checkResult("var t: float = INF")
+    }
+
+    @Test
+    fun testTypeHintPreloadUnnamedScript() {
+        gd.fixture.addFileToProject("timeline.gd", "extends Node")
+        val file = gd.fixture.configureByText("test.gd", "const Timeline = preload(\"timeline.gd\")")
+        val problems = runReadActionBlocking {
+            val holder = ProblemsHolder(InspectionManager.getInstance(file.project), file, false)
+            val visitor = GdTypeHintInspection().buildVisitor(holder, false)
+            PsiTreeUtil.processElements(file) { it.accept(visitor); true }
+            holder.results.map { it.descriptionTemplate }
+        }
+        assertEquals(emptyList<String>(), problems)
     }
 }

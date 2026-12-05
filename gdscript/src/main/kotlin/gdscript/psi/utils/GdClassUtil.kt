@@ -47,7 +47,7 @@ object GdClassUtil {
     /**
      * @param element current element
      *
-     * @return String owning className (resource if not named)
+     * @return String owning className (quoted resource `"res://x.gd"` if not named, the same form as [getFullClassId])
      */
     fun getOwningClassName(element: PsiElement): String {
         return when (val it = getOwningClassElement(element)) {
@@ -57,7 +57,7 @@ object GdClassUtil {
                 if (cln != null) return cln.classname
 
                 val file = GdCodeFragmentUtil.effectiveFile(element)
-                (file.virtualFile ?: file.originalFile.virtualFile).resourcePath()
+                "\"${(file.virtualFile ?: file.originalFile.virtualFile).resourcePath()}\""
             }
         }
     }

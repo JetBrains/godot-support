@@ -151,18 +151,18 @@ class GdPsiModelTest {
         """.trimIndent()) as GdFile
 
         runReadActionBlocking {
-            val baseFileResourcePath = baseFile.virtualFile.resourcePath()
-            val childFileResourcePath = childFile.virtualFile.resourcePath()
+            val baseFileClassId = "\"${baseFile.virtualFile.resourcePath()}\""
+            val childFileClassId = "\"${childFile.virtualFile.resourcePath()}\""
 
             val childSymbol = GdPsiClassSymbolFactory.create(childFile) as? GdPsiResourceClassSymbol
             assertNotNull(childSymbol, "Unnamed child script symbol not found")
             assertTrue(childSymbol is GdPsiResourceClassSymbol, "Expected resource-backed class symbol")
-            assertEquals(childFileResourcePath, childSymbol!!.declaringClassName)
+            assertEquals(childFileClassId, childSymbol!!.declaringClassName)
 
             val baseSymbol = childSymbol.resolveSuperClassSymbol()
             assertNotNull(baseSymbol, "Unnamed base script symbol not found")
             assertTrue(baseSymbol is GdPsiResourceClassSymbol, "Expected resource-backed superclass symbol")
-            assertEquals(baseFileResourcePath, baseSymbol!!.declaringClassName)
+            assertEquals(baseFileClassId, baseSymbol!!.declaringClassName)
             assertEquals(Node2D, baseSymbol.resolveSuperClassSymbol()?.declaringClassName)
 
             val childClassMemberExecutor = PolySymbolQueryExecutorFactory.createCustom {
