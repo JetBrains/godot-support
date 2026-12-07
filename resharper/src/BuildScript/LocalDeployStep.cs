@@ -13,7 +13,7 @@ namespace JetBrains.ReSharper.Plugins.Godot.BuildScript
         [BuildStep]
         public static IEnumerable<TransformedSubplatformFileForPackaging> DoLocalDeploy(ProductBinariesDirArtifact productBinariesDirArtifact, IEnumerable<SubplatformFileForPackaging> files, ILogger logger)
         {
-            LocalDeployUtils.DeployFiles(GodotDebuggerProduct.SubplatformName, GodotDebuggerProduct.PluginFolder, files, productBinariesDirArtifact, logger);
+            LocalDeployUtils.DeployFiles(GodotDebuggerProduct.SubplatformName, GodotDebuggerProduct.DebuggerFolder, files, productBinariesDirArtifact, logger);
             return Array.Empty<TransformedSubplatformFileForPackaging>();
         }
     }
