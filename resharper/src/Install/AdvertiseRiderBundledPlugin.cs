@@ -1,5 +1,6 @@
 using JetBrains.Build;
 using JetBrains.ReSharper.Plugins.Godot.BuildScript;
+using JetBrains.Rider.Backend.BuildScript;
 using JetBrains.Rider.Backend.Install;
 
 namespace JetBrains.ReSharper.Plugins.Godot.Install
@@ -14,12 +15,12 @@ namespace JetBrains.ReSharper.Plugins.Godot.Install
         new RiderBundledProductArtifact(
             GodotInRiderProduct.ProductTechnicalName,
             GodotInRiderProduct.ThisSubplatformName,
-            GodotInRiderProduct.DotFilesFolder,
+            RiderLocations.DotFilesFolder,
           allowCommonPluginFiles: false),
         new RiderBundledProductArtifact(
             GodotDebuggerProduct.ProductTechnicalName,
             GodotDebuggerProduct.SubplatformName,
-            GodotDebuggerProduct.PluginFolder,
+            GodotDebuggerProduct.DebuggerFolder,
             allowCommonPluginFiles: false),
       };
     }

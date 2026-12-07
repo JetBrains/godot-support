@@ -1,6 +1,4 @@
-using System;
 using JetBrains.Application.BuildScript.Compile;
-using JetBrains.Application.BuildScript.PackageSpecification;
 using JetBrains.Application.BuildScript.Solution;
 using JetBrains.Build;
 using JetBrains.Rider.Backend.BuildScript;
@@ -15,62 +13,28 @@ namespace JetBrains.ReSharper.Plugins.Godot.BuildScript
   {
     public static readonly SubplatformName ThisSubplatformName = new((RelativePath)"Plugins" / "godot-support" / "resharper");
 
-    public static readonly RelativePath DotFilesFolder = @"plugins\rider-godot\dotnet";
+    public static readonly RelativePath PluginFolder = RiderLocations.PluginsFolder / "rider-godot";
 
     public const string ProductTechnicalName = "Godot";
 
-    [BuildStep]
-    public static SubplatformComponentForPackagingFast[] ProductMetaDependency(AllAssembliesOnSources allassSrc)
-    {
-      if (!allassSrc.Has(ThisSubplatformName))
-        return Array.Empty<SubplatformComponentForPackagingFast>();
+    public const string PluginId = "com.intellij.rider.godot";
 
-      return new[]
-      {
-        new SubplatformComponentForPackagingFast
-        (
-          ThisSubplatformName,
-          new JetPackageMetadata
-          {
-            Spec = new JetSubplatformSpec
-            {
-              ComplementedProductName = RiderConstants.ProductTechnicalName
-            }
-          }
-        )
-      };
-    }
+    [BuildStep]
+    public static SubplatformComponentForPackagingFast[] ProductMetaDependency(AllAssembliesOnSources allassSrc) =>
+      RiderProductComponents.CreateIfOnSources(allassSrc, ThisSubplatformName);
   }
   
   public class GodotDebuggerProduct
   {
       public static readonly SubplatformName SubplatformName = new((RelativePath)"Plugins" / "godot-support" / "debugger" / "debugger-worker");
 
-      public static readonly RelativePath PluginFolder = @"plugins\rider-godot\dotnetDebuggerWorker";
+      public static readonly RelativePath DebuggerFolder = GodotInRiderProduct.PluginFolder / "dotnetDebuggerWorker";
 
       public const string ProductTechnicalName = "Godot.Debugger";
 
       [BuildStep]
-      public static SubplatformComponentForPackagingFast[] ProductMetaDependency(AllAssembliesOnSources allassSrc)
-      {
-          if (!allassSrc.Has(SubplatformName))
-              return Array.Empty<SubplatformComponentForPackagingFast>();
-
-          return new[]
-          {
-              new SubplatformComponentForPackagingFast
-              (
-                  SubplatformName,
-                  new JetPackageMetadata
-                  {
-                      Spec = new JetSubplatformSpec
-                      {
-                          ComplementedProductName = RiderConstants.ProductTechnicalName
-                      }
-                  }
-              )
-          };
-      }
+      public static SubplatformComponentForPackagingFast[] ProductMetaDependency(AllAssembliesOnSources allassSrc) =>
+        RiderProductComponents.CreateIfOnSources(allassSrc, SubplatformName);
   }
 
 }
