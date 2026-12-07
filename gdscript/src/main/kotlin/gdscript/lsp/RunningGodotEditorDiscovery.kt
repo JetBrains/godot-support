@@ -59,7 +59,10 @@ object RunningGodotEditorDiscovery {
         OSProcessUtil.getProcessList().firstNotNullOfOrNull { processInfo ->
             try {
                 inspectGodotProcess(
-                    executablePath = processInfo.executableCannonicalPath.orElse(null)?.toNioPathOrNull(),
+                    // On Windows `ProcessListUtil` often does not fill the executable path (RIDER-146103),
+                    // so take it from the first token of the command line.
+                    executablePath = processInfo.executableCannonicalPath.orElse(null)?.toNioPathOrNull()
+                                     ?: ParametersListUtil.parse(processInfo.commandLine).firstOrNull()?.toNioPathOrNull(),
                     commandLine = processInfo.commandLine,
                     args = processInfo.args,
                     godotExecutable = godotExecutable,
@@ -85,7 +88,7 @@ object RunningGodotEditorDiscovery {
         portFlag: String,
     ): Int? {
         if (executablePath == null) {
-            LOG.warn("The OS reports no executable path for the process: $commandLine")
+            LOG.trace("No executable path for the process: $commandLine")
             return null
         }
         if (executablePath != godotExecutable) return null
