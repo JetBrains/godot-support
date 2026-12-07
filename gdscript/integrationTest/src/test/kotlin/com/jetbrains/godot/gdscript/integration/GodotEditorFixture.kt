@@ -44,6 +44,8 @@ class GodotEditorFixture(
     val codeInsight: CodeInsightTestFixture,
     val project: Project,
     val projectDir: Path,
+    /** The Godot executable that runs the editor. */
+    val godotExecutable: Path,
     val lspPort: Int,
     val dapPort: Int,
     val files: Map<String, PsiFile>,
@@ -113,6 +115,7 @@ fun godotEditorFixture(
                     codeInsight = codeInsight,
                     project = ideProject,
                     projectDir = projectDir,
+                    godotExecutable = godotExecutable,
                     lspPort = lspPort,
                     dapPort = dapPort,
                     files = files,
