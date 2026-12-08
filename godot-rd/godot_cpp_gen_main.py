@@ -83,7 +83,6 @@ def render_gdextension(version: str) -> str:
 
 entry_symbol = "dynamic_entry"
 compatibility_minimum = "{version}"
-reloadable = true
 
 [libraries]
 ; Relative paths ensure that our GDExtension can be placed anywhere in the project directory.
