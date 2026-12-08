@@ -6,7 +6,6 @@
 
 entry_symbol = "dynamic_entry"
 compatibility_minimum = "4.6"
-reloadable = true
 
 [libraries]
 ; Relative paths ensure that our GDExtension can be placed anywhere in the project directory.
