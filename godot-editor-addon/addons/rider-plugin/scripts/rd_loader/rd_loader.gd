@@ -106,7 +106,6 @@ func engine_meets_minimum(required: String) -> bool:
 
 	return true
 
-
 func load_rd_extension(rider_path: String) -> void :
 	if not EditorSettingsUtil.is_rider_path(rider_path):
 		return
@@ -140,10 +139,13 @@ func load_rd_extension(rider_path: String) -> void :
 			push_warning("[RIDER RD] Failed to initialize communication between Godot and Rider. " +
 				"The Rider RD extension is compatible with Godot %s or later, but the current version is %s." % [version_check.minimum_version, current_str]  )
 		return
+	var load_path := gdextension_path
+	if OS.get_name() == "Windows":
+		load_path = RdWindowsCache.resolve_loadable_gdextension(gdextension_path)
 	# loading the same extension twice would fail with `GDExtensionManager.LOAD_STATUS_ALREADY_LOADED`
 	var load_status := GDExtensionManager.LOAD_STATUS_OK
-	if not GDExtensionManager.is_extension_loaded(gdextension_path):
-		load_status = GDExtensionManager.load_extension(gdextension_path)
+	if not GDExtensionManager.is_extension_loaded(load_path):
+		load_status = GDExtensionManager.load_extension(load_path)
 	if load_status == GDExtensionManager.LOAD_STATUS_NEEDS_RESTART:
 		_loaded_rd_path = gdextension_path
 		_loaded_needs_restart = true
