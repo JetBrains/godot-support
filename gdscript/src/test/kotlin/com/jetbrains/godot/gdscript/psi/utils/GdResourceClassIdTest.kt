@@ -6,7 +6,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdModelFixture
 import com.jetbrains.godot.gdscript.gdModelFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.psi.GdPsiPolySymbolUtil
 import gdscript.psi.GdConstDeclTl
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
  * Text for the user shows the same form.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Type inference"])
+@ChecklistItem("GDScript", "Type inference")
 @TestApplication
 class GdResourceClassIdTest {
     private val gd: GdModelFixture by gdModelFixture("gdscript")

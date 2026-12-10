@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.intellij.openapi.application.PathManager
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdDocXmlMerger
 import gdscript.embeddedDocs.GdDocXmlSplitter
@@ -19,7 +19,7 @@ import java.nio.file.Path
  * and a hash over a self-merge stays equal even when the merger copies nothing.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdDocXmlMergerFixtureTest {
 
     private val target = """

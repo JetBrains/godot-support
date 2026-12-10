@@ -5,14 +5,14 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdClassVarDeclTl
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Type inference"])
+@ChecklistItem("GDScript", "Type inference")
 @TestApplication
 class ReturnTypeTest {
     private val gd: GdFixture by gdLightFixture("gdscript/parser/returnType")

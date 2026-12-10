@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdCoreDocPipeline
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,7 +24,7 @@ import kotlin.io.path.writeText
  * The pipeline must recover per class. It must reject only when the set cannot serve the reader.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdCoreDocPipelineTest {
 
     @Test

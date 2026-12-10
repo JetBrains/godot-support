@@ -7,7 +7,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdModelFixture
 import com.jetbrains.godot.gdscript.gdModelFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.GdPolySymbolKind
 import gdscript.polySymbols.index.GdPolySymbolQueriesUtil
@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test
 import project.psi.util.ProjectAutoloadUtil
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Resolve and navigation"])
+@ChecklistItem("GDScript", "Resolve and navigation")
 @TestApplication
 class GdPsiModelTest {
     private val gd: GdModelFixture by gdModelFixture("gdscript")

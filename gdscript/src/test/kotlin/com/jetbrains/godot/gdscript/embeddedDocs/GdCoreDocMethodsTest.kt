@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.intellij.openapi.util.Version
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdCoreDocMethods
 import gdscript.embeddedDocs.GdZlibEmbeddedDocs
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdCoreDocMethodsTest {
     @Test
     fun testVersionOrdersBinaryMethods() {

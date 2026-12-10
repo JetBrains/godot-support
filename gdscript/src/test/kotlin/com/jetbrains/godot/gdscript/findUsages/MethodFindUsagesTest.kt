@@ -8,7 +8,7 @@ import com.jetbrains.godot.findUsages.text
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdMethodDeclTl
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
  * script case covered, because the classic PSI target no longer serves it.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Find usages"])
+@ChecklistItem("GDScript", "Find usages")
 @TestApplication
 class MethodFindUsagesTest {
 

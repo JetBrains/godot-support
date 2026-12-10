@@ -6,7 +6,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.sdk.GdSdkParseCache
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
  * A source that is unreadable now can be readable later, so the entry must go away at once.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 @TestApplication
 class GdSdkParseCacheTest {
     private val gd: GdSdkFixture by gdSdkFixture("gdscript/highlighting")
