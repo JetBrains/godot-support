@@ -19,7 +19,7 @@ import com.intellij.testFramework.junit5.fixture.projectFixture
 import com.intellij.testFramework.junit5.fixture.tempPathFixture
 import com.intellij.xdebugger.evaluation.ExpressionInfo
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.remote.GdDapEvaluator
 import gdscript.dap.remote.GdHoverRangeOutcome
@@ -47,7 +47,7 @@ import java.lang.reflect.Proxy
  * These tests check expression selection, not evaluation results or request contexts.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Evaluation"])
+@ChecklistItem("Debug", "GDScript", "Evaluation")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestApplication
 class GdDapEvaluatorTest {

@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.xml
 
 import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.sdk.xml.GdSdkXmlParser
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,7 +16,7 @@ import java.nio.file.Path
 import kotlin.io.path.pathString
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 class GdSdkXmlParserTest {
 
     private val testDataPath: String =

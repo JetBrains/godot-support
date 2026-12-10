@@ -9,7 +9,7 @@ import com.jetbrains.godot.gdscript.integration.GodotEditorLsp
 import com.jetbrains.godot.gdscript.integration.godotEditorFixture
 import com.jetbrains.rider.godot.community.utils.GodotCommunityUtil
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.lsp.RunningGodotEditorDiscovery
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +37,7 @@ class RunningGodotEditorDiscoveryTest {
     private val editorFixture = godotEditorFixture(GodotEditorLsp.DISABLED, ::lspProject)
 
     @Test
-    @ChecklistItems(["Connection to Godot editor/Running editor discovery"])
+    @ChecklistItem("Connection to Godot editor", "Running editor discovery")
     fun testRunningEditorOfProjectIsFound() = timeoutRunBlocking(timeout = defaultLspTestTimeout) {
         val editor = editorFixture.get()
         val (basePath, godotExecutable) = editor.projectGodotPaths()
@@ -55,7 +55,7 @@ class RunningGodotEditorDiscoveryTest {
     }
 
     @Test
-    @ChecklistItems(["Connection to Godot editor/Running editor discovery"])
+    @ChecklistItem("Connection to Godot editor", "Running editor discovery")
     fun testEditorOfOtherProjectIsIgnored() = timeoutRunBlocking(timeout = defaultLspTestTimeout) {
         val editor = editorFixture.get()
         val (basePath, godotExecutable) = editor.projectGodotPaths()

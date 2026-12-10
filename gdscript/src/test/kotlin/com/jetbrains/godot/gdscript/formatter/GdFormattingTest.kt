@@ -20,7 +20,7 @@ import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.godot.community.gdscript.GdFileType
 import com.jetbrains.rider.godot.community.gdscript.GdLanguage
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.formatter.GdCodeStyleSettings
 import gdscript.psi.GdStmt
@@ -35,7 +35,7 @@ import kotlin.io.path.pathString
 // The formatter is registered here programmatically because it is disabled in plugin.xml.
 // TODO: FormatterTestCase base class does not add anything so interesting0
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Formatting"])
+@ChecklistItem("GDScript", "Formatting")
 @TestApplication
 class GdFormattingTest {
     // BasePlatform mode keeps one light project open across all tests (like the original BasePlatformTestCase),

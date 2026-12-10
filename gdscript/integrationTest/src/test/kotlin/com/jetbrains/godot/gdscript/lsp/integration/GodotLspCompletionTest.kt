@@ -6,7 +6,7 @@ import com.jetbrains.godot.gdscript.integration.GodotEditorLsp
 import com.jetbrains.godot.gdscript.integration.godotEditorFixture
 import com.jetbrains.godot.test.project.godotProject
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.junit.jupiter.api.Test
 
@@ -17,7 +17,7 @@ class GodotLspCompletionTest {
   private val myFixture get() = editor.get().codeInsight
 
   @Test
-  @ChecklistItems(["LSP functionality/Completion"])
+  @ChecklistItem("LSP functionality", "Completion")
   fun testCompletion() = timeoutRunBlocking(timeout = defaultLspTestTimeout) {
     myFixture.configureByText(
       "main.gd",
@@ -32,7 +32,7 @@ class GodotLspCompletionTest {
 
   // RIDER-132708 Literal autocompletion will add extra " requiring manual deletion
   @Test
-  @ChecklistItems(["LSP functionality/Completion"])
+  @ChecklistItem("LSP functionality", "Completion")
   fun testCompletionForDoubleQuote() = timeoutRunBlocking(timeout = defaultLspTestTimeout) {
     myFixture.configureByText(
       "main.gd",
@@ -52,27 +52,27 @@ class GodotLspCompletionTest {
   }
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testResourceCompletionMovesCaretAfterDoubleQuote() = checkResourceCompletion("\"")
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testResourceCompletionMovesCaretAfterSingleQuote() = checkResourceCompletion("'")
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testBareDollarCompletionMovesCaretAfterNodeName() = checkNodeCompletion("$<caret>", $$"$Plain<caret>", $$"$Plain")
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testUniqueNodeCompletionMovesCaretAfterClosingQuote() = checkNodeCompletion("%\"Tar<caret>\"", "%\"Target\"<caret>")
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testStringNameCompletionMovesCaretAfterDoubleQuote() = checkStringNameCompletion("\"")
 
     @Test
-    @ChecklistItems(["LSP functionality/Completion"])
+    @ChecklistItem("LSP functionality", "Completion")
     fun testStringNameCompletionMovesCaretAfterSingleQuote() = checkStringNameCompletion("'")
 
     private fun checkResourceCompletion(quote: String) = timeoutRunBlocking(timeout = defaultLspTestTimeout) {

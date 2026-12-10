@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.newHardenedDocumentBuilderFactory
 import org.junit.jupiter.api.AfterEach
@@ -23,7 +23,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  * fail if somebody removes the matching setting from GdXmlSafety.kt.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdXmlSafetyTest {
     private val temporaryRoots = mutableListOf<Path>()
 

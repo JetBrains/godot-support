@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.psi.utils
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.utils.GdNodeUtil
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Node paths"])
+@ChecklistItem("GDScript", "Node paths")
 class GdNodeUtilNamingTest {
 
     @Test

@@ -10,7 +10,7 @@ import com.intellij.util.system.OS
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.library.GdLibraryManager
 import gdscript.library.GdSdkFingerprints
@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * The tests run off the EDT because a VFS refresh needs a free EDT.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 @TestApplication
 class GdLibraryManagerTest {
 

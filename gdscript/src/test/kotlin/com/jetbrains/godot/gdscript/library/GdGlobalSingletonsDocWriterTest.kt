@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.library
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.GdKeywords
 import gdscript.library.GdGlobalSingletonsDocWriter
@@ -18,7 +18,7 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.writeText
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 class GdGlobalSingletonsDocWriterTest {
 
     @Test

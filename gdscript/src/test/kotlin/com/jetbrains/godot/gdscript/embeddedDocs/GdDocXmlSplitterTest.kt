@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdDocXmlSplitter
 import org.junit.jupiter.api.Assertions.assertArrayEquals
@@ -13,7 +13,7 @@ import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdDocXmlSplitterTest {
     @Test
     fun testSplitsTwoClasses() {

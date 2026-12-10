@@ -7,7 +7,7 @@ import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.godot.gdscript.getGdTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.sdk.xml.GdSdkData
 import gdscript.polySymbols.sdk.xml.XmlToGd
@@ -22,7 +22,7 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 @TestApplication
 class XmlToGdTest {
 

@@ -12,7 +12,7 @@ import com.jetbrains.godot.gdscript.util.gdContextAt
 import com.jetbrains.godot.gdscript.util.gdFragment
 import com.jetbrains.godot.gdscript.util.preserveGdAnnotatorSeverity
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertSame
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Evaluation"])
+@ChecklistItem("Debug", "GDScript", "Evaluation")
 @TestApplication
 class GdDebuggerCodeFragmentTest {
 

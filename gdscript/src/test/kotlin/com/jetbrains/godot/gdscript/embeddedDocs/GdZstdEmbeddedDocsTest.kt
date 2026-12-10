@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.github.luben.zstd.Zstd
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdCoreDocPipeline
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 import java.nio.file.Files
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdZstdEmbeddedDocsTest {
     @Test
     fun testExtractsClassDescriptionsFromAnEmbeddedFrame() {

@@ -9,7 +9,7 @@ import com.intellij.util.asSafely
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdMethodDeclTl
 import gdscript.psi.GdRefIdRef
@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Resolve and navigation"])
+@ChecklistItem("GDScript", "Resolve and navigation")
 @TestApplication
 class ResolveNestedClassMethodsTest {
     private val gd: GdFixture by gdLightFixture("gdscript/resolve")

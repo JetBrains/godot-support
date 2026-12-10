@@ -20,7 +20,7 @@ import com.intellij.xdebugger.frame.XSuspendContext
 import com.jetbrains.dap.protocol.DapRequestFailedException
 import com.jetbrains.dap.protocol.Message
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.remote.GdDapXScope
 import gdscript.dap.remote.GdDapXValue
@@ -57,7 +57,7 @@ import java.lang.reflect.Proxy
 import java.util.concurrent.TimeUnit
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Watches"])
+@ChecklistItem("Debug", "GDScript", "Watches")
 @TestApplication
 class GdDictionaryWatchTest {
     enum class ReadStage { EVALUATION, OUTER_VARIABLES, KEY_VARIABLES }
