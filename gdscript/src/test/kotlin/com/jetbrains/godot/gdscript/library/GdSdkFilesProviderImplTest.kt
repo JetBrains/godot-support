@@ -5,7 +5,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.library.GdSdkFilesProviderImpl
 import gdscript.library.GdSdkPathManager
@@ -16,7 +16,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 @TestApplication
 class GdSdkFilesProviderImplTest {
     private val gd: GdSdkFixture by gdSdkFixture("gdscript/highlighting")

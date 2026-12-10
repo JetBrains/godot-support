@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.xml
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.sdk.xml.GdSdkXmlParser
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,7 +18,7 @@ import kotlin.io.path.writeText
  * A caller must retry after a read failure, and it must not retry after a malformed document.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 class GdSdkXmlParseResultTest {
 
     @Test

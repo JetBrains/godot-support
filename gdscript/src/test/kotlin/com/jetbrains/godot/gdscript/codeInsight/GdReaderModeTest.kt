@@ -8,7 +8,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.codeInsight.documentation.GdDocLinkResolver
 import gdscript.codeInsight.documentation.GdInlineDocumentation
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test
 
 /** Covers Reader Mode support for GDScript `##` doc comments (RIDER-117542). */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Reader mode"])
+@ChecklistItem("GDScript", "Reader mode")
 @TestApplication
 class GdReaderModeTest {
 

@@ -6,7 +6,7 @@ import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.godot.gdscript.util.disableSingleItemAutoInsert
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Completion"])
+@ChecklistItem("GDScript", "Completion")
 @TestApplication
 class GdSignalNameCompletionTest {
     private val gd: GdSdkFixture by gdSdkFixture("gdscript/completion")

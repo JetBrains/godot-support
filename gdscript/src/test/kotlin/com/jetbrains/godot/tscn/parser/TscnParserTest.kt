@@ -5,7 +5,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.intellij.testFramework.junit5.fixture.projectFixture
 import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -13,7 +13,7 @@ import tscn.TscnParserDefinition
 import kotlin.io.path.pathString
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Scenes and resources/Parser"])
+@ChecklistItem("Scenes and resources", "Parser")
 @TestApplication
 class TscnParserTest {
     private val projectFixture = projectFixture()

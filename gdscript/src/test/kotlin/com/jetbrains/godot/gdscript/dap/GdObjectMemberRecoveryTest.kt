@@ -10,7 +10,7 @@ import com.intellij.platform.dap.VariableFilter
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.jetbrains.dap.protocol.VariableAttribute
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.remote.GdObjectMemberRecovery
 import gdscript.dap.remote.GdObjectMemberRecovery.recoveryCandidates
@@ -33,7 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Variables"])
+@ChecklistItem("Debug", "GDScript", "Variables")
 class GdObjectMemberRecoveryTest {
     @Test
     fun testMemberOwnerExpressions() {

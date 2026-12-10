@@ -15,7 +15,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.lsp.GodotLspCompletionSupport
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +54,7 @@ import org.junit.jupiter.params.provider.MethodSource
  * These tests check observable behavior without depending on the transformation helpers.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["LSP functionality/Completion"])
+@ChecklistItem("LSP functionality", "Completion")
 @TestApplication
 class LspCompletionEndToEndTest {
 

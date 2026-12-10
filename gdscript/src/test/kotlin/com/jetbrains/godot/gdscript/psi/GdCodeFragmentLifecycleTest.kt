@@ -18,7 +18,7 @@ import com.jetbrains.godot.gdscript.util.disableSingleItemAutoInsert
 import com.jetbrains.godot.gdscript.util.gdContextAt
 import com.jetbrains.godot.gdscript.util.gdFragment
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdFile
 import gdscript.psi.GdPsiCodeFragment
@@ -35,7 +35,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Evaluation"])
+@ChecklistItem("Debug", "GDScript", "Evaluation")
 @TestApplication
 class GdCodeFragmentLifecycleTest {
 

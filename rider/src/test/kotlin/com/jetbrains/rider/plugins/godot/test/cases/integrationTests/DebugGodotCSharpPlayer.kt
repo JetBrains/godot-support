@@ -15,7 +15,7 @@ import com.jetbrains.rider.plugins.godot.test.cases.waitForGodotRunConfiguration
 import com.jetbrains.rider.test.annotations.Solution
 import com.jetbrains.rider.test.annotations.Subsystem
 import com.jetbrains.rider.test.annotations.TestSettings
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.annotations.report.Feature
 import com.jetbrains.rider.test.asserts.shouldBe
 import com.jetbrains.rider.test.asserts.shouldNotBeNull
@@ -93,7 +93,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
     }
 
     @Test // Debug C# Godot player
-    @ChecklistItems(["Debug/C#/Debug C# Godot player"])
+    @ChecklistItem("Debug", "C#", "Debug C# Godot player")
     fun testDebug() {
         debugAtCardReady {
             dumpFullCurrentData()
@@ -101,7 +101,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
     }
 
     @Test // Check simple stepping
-    @ChecklistItems(["Debug/C#/Stepping while debug C# Godot player"])
+    @ChecklistItem("Debug", "C#", "Stepping while debug C# Godot player")
     fun checkSimpleStepping() {
         debugAtCardReady(breakpointLine = 20) {
             stepInto()
@@ -112,7 +112,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
     }
 
     @Test // Check simple evaluation
-    @ChecklistItems(["Debug/C#/Evaluation while debugging C# Godot player"])
+    @ChecklistItem("Debug", "C#", "Evaluation while debugging C# Godot player")
     fun checkSimpleEvaluation() {
         debugAtCardReady {
             val toEvaluate = "binaryNotation / 25"
@@ -122,7 +122,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Debug/C#/Scene tree/Root"])
+    @ChecklistItem("Debug", "C#", "Scene tree", "Root")
     fun checkSceneTreeRoot() {
         debugAtCardReady {
             dumpSceneTreeShape(sceneTreeNode(SCENE_TREE_ROOT), depth = 1, caption = "/$SCENE_TREE_ROOT")
@@ -137,7 +137,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
      * `SceneTreeFixture/Chunked` holds 150 children, so it must produce `[0..99]` and `[100..149]`.
      */
     @Test
-    @ChecklistItems(["Debug/C#/Scene tree/Large child lists are chunked"])
+    @ChecklistItem("Debug", "C#", "Scene tree", "Large child lists are chunked")
     fun checkSceneTreeChunksLargeChildLists() {
         debugAtCardReady {
             val chunked = sceneTreeNode(SCENE_TREE_ROOT, "SceneTreeFixture", "Chunked")
@@ -155,7 +155,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
      * They hold identically named children, so any difference in the rendered rows is a bug in one of the paths.
      */
     @Test
-    @ChecklistItems(["Debug/C#/Scene tree/Bulk and per-child retrieval agree"])
+    @ChecklistItem("Debug", "C#", "Scene tree", "Bulk and per-child retrieval agree")
     fun checkBulkAndPerChildRetrievalAgree() {
         debugAtCardReady {
             val narrowNode = sceneTreeNode(SCENE_TREE_ROOT, "SceneTreeFixture", "Narrow")
@@ -184,7 +184,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
      * category and a `Parent` row added on top - it must *not* render its children inline.
      */
     @Test
-    @ChecklistItems(["Debug/C#/Scene tree/Node reached through code"])
+    @ChecklistItem("Debug", "C#", "Scene tree", "Node reached through code")
     fun checkNodeReachedThroughCode() {
         debugAtCardReady {
             val thisValue = localNamed("this")
@@ -214,7 +214,7 @@ class DebugGodotCSharpPlayer : PerTestSolutionTestBase() {
      * sides of `NodeChildrenEnumerator.BulkFetchThreshold` and they must come back identical.
      */
     @Test
-    @ChecklistItems(["Debug/C#/Scene tree/Special child names"])
+    @ChecklistItem("Debug", "C#", "Scene tree", "Special child names")
     fun checkSpecialChildNames() {
         debugAtCardReady {
             val perChildNode = sceneTreeNode(SCENE_TREE_ROOT, "SceneTreeFixture", "SpecialNames")

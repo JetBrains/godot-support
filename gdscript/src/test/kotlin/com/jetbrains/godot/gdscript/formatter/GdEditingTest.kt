@@ -17,7 +17,7 @@ import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.godot.community.gdscript.GdFileType
 import com.jetbrains.rider.godot.community.gdscript.GdLanguage
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.formatter.GdCodeStyleSettings
 import gdscript.formatter.GdFormattingModelBuilder
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test
 
 /** Infrastructure copied from PyEditingTest */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Typing"])
+@ChecklistItem("GDScript", "Typing")
 @TestApplication
 class GdEditingTest {
     private val gd: GdFixture by gdLightFixture("gdscript/editing")

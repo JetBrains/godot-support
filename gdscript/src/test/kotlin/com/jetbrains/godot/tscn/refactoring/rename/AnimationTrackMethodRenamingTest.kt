@@ -7,7 +7,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test
  * a method track on `NodePath(".")` that calls `explode` and `done`, and `bomb.gd` declares both.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Scenes and resources/Rename"])
+@ChecklistItem("Scenes and resources", "Rename")
 @TestApplication
 class AnimationTrackMethodRenamingTest {
 

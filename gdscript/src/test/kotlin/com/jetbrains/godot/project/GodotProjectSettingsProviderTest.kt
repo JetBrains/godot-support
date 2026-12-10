@@ -17,7 +17,7 @@ import com.jetbrains.rider.godot.community.GodotProjectProvider
 import com.jetbrains.rider.godot.community.GodotProjectSettingsProvider
 import com.jetbrains.rider.godot.community.utils.GodotCommunityUtil
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Project settings"])
+@ChecklistItem("GDScript", "Project settings")
 @TestApplication
 class GodotProjectSettingsProviderTest {
     private val gd: GdFixture by gdFixture("gdscript/project")

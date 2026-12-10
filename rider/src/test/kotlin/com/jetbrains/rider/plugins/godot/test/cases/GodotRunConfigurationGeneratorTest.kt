@@ -29,7 +29,7 @@ import com.jetbrains.rider.runtime.dotNetCore.DotNetCoreRuntimeType
 import com.jetbrains.rider.test.annotations.Solution
 import com.jetbrains.rider.test.annotations.Subsystem
 import com.jetbrains.rider.test.annotations.TestSettings
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.base.PerClassSolutionTestBase
 import com.jetbrains.rider.test.enums.BuildTool
 import com.jetbrains.rider.test.enums.sdk.SdkVersion
@@ -55,7 +55,7 @@ import kotlin.reflect.KClass
 @Timeout(30)
 class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     @Test
-    @ChecklistItems(["Run configurations/Godot 3 configurations"])
+    @ChecklistItem("Run configurations", "Godot 3 configurations")
     fun `Godot 3 GDScript project creates expected configurations`() {
         assertGeneratedConfigurations(
             GodotVersion.GODOT_3,
@@ -69,7 +69,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Godot 3 configurations"])
+    @ChecklistItem("Run configurations", "Godot 3 configurations")
     fun `Godot 3 CSharp project creates expected configurations`() {
         assertGeneratedConfigurations(
             GodotVersion.GODOT_3,
@@ -83,7 +83,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Godot 4 configurations"])
+    @ChecklistItem("Run configurations", "Godot 4 configurations")
     fun `Godot 4 GDScript project creates expected configurations`() {
         assertGeneratedConfigurations(
             GodotVersion.GODOT_4,
@@ -97,7 +97,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Godot 4 configurations"])
+    @ChecklistItem("Run configurations", "Godot 4 configurations")
     fun `Godot 4 CSharp project creates expected configurations`() {
         assertGeneratedConfigurations(
             GodotVersion.GODOT_4,
@@ -112,7 +112,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
 
     @ParameterizedTest
     @EnumSource(GodotVersion::class, names = ["GODOT_3", "GODOT_4"])
-    @ChecklistItems(["Run configurations/CMake configurations"])
+    @ChecklistItem("Run configurations", "CMake configurations")
     fun `CMake project creates expected launch configurations`(godotVersion: GodotVersion) {
         val launchType = if (godotVersion == GodotVersion.GODOT_3) {
             GodotDebugRunConfigurationType::class
@@ -136,7 +136,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
 
     @ParameterizedTest
     @EnumSource(GodotVersion::class, names = ["GODOT_3", "GODOT_4"])
-    @ChecklistItems(["Run configurations/CMake configurations"])
+    @ChecklistItem("Run configurations", "CMake configurations")
     fun `CMake GDScript project creates expected launch configurations`(godotVersion: GodotVersion) {
         val launchType = if (godotVersion == GodotVersion.GODOT_3) {
             GodotDebugRunConfigurationType::class
@@ -157,13 +157,13 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Unknown Godot version"])
+    @ChecklistItem("Run configurations", "Unknown Godot version")
     fun `Unknown version creates no managed configurations`() {
         assertGeneratedConfigurations(GodotVersion.UNKNOWN, isPureGdScriptProject = false, expected = emptySet())
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Generic Godot path"])
+    @ChecklistItem("Run configurations", "Generic Godot path")
     fun `GDScript project with only a generic path creates the native editor`() {
         assertGeneratedConfigurations(
             GodotVersion.UNKNOWN,
@@ -175,7 +175,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Conflicting Godot paths"])
+    @ChecklistItem("Run configurations", "Conflicting Godot paths")
     fun `Conflicting paths prefer Godot 4`() {
         assertGeneratedConfigurations(
             GodotVersion.BOTH,
@@ -198,7 +198,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
-    @ChecklistItems(["Run configurations/Conflicting Godot paths"])
+    @ChecklistItem("Run configurations", "Conflicting Godot paths")
     fun `Conflicting paths preserve existing launch configurations`() {
         val runManager = RunManager.getInstance(project)
         runManager.allSettings.toList().forEach(runManager::removeConfiguration)
@@ -223,7 +223,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
 
     @ParameterizedTest
     @EnumSource(GodotVersion::class)
-    @ChecklistItems(["Run configurations/Mono attach configuration cleanup"])
+    @ChecklistItem("Run configurations", "Mono attach configuration cleanup")
     fun `Generation cleans up Mono attach only when Godot 4 is known`(godotVersion: GodotVersion) {
         val runManager = RunManager.getInstance(project)
         for (projectType in listOf(
@@ -261,7 +261,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
 
     @ParameterizedTest
     @EnumSource(GodotVersion::class, names = ["GODOT_3", "GODOT_4"])
-    @ChecklistItems(["Run configurations/Saved configurations are preserved"])
+    @ChecklistItem("Run configurations", "Saved configurations are preserved")
     fun `Generation preserves saved attach configurations and selection`(godotVersion: GodotVersion) {
         val runManager = RunManager.getInstance(project)
         for (projectType in listOf(ProjectType(false, false), ProjectType(true, false), ProjectType(false, true))) {

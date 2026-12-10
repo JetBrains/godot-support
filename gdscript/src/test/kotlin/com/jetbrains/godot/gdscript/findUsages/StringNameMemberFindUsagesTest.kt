@@ -13,7 +13,7 @@ import com.jetbrains.godot.gdscript.GdPolySymbolsTestUtils
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdMethodDeclTl
 import gdscript.psi.GdSignalDeclTl
@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test
  * see `gdscript.psi.utils.GdStringNameMemberReferenceUtil`.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Find usages"])
+@ChecklistItem("GDScript", "Find usages")
 @TestApplication
 class StringNameMemberFindUsagesTest {
 
