@@ -76,6 +76,7 @@
     <defaultLiveTemplates file="templates/GdScript.xml"/>
 
     <projectViewNestingRulesProvider implementation="com.jetbrains.rider.plugins.godot.projectView.GodotNestingRulesProvider"/>
+    <moveProviderExtension implementation="com.jetbrains.rider.plugins.godot.projectView.GodotMoveProviderExtension"/>
 
     <rd.solutionExtListener endpoint="IDE Frontend"
                             listener="com.jetbrains.rider.plugins.godot.FrontendBackendHost$ProtocolListener"/>
