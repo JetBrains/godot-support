@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.codeInsight.documentation
 
 import com.intellij.openapi.util.text.HtmlChunk
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.codeInsight.documentation.GdBBCodeRenderer
 import gdscript.codeInsight.documentation.GdDocHtml
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 /** Covers the Godot BBCode subset supported by [GdBBCodeRenderer.renderToHtml]. */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdBBCodeRendererTest {
 
     @Test

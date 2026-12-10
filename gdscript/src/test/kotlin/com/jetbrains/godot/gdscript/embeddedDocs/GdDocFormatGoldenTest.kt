@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.embeddedDocs
 
 import com.intellij.openapi.application.PathManager
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdCoreDocPipeline
 import gdscript.embeddedDocs.GdDocFormat
@@ -23,7 +23,7 @@ import java.util.zip.DeflaterOutputStream
  * It excludes compressed bytes because a JDK change can alter their form.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Documentation"])
+@ChecklistItem("GDScript", "Documentation")
 class GdDocFormatGoldenTest {
 
     // One row per format version. Keep an old row, because it documents the history.

@@ -11,7 +11,7 @@ import com.intellij.platform.dap.VariableFilter
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.jetbrains.dap.protocol.VariableAttribute
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.remote.GdDapExpressions
 import gdscript.dap.remote.GdEvalOutcome
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Variables"])
+@ChecklistItem("Debug", "GDScript", "Variables")
 class GdObjectProbeTest {
     @Test
     fun testUtilityNamesCannotBeUsedAsLocalExpressions() {

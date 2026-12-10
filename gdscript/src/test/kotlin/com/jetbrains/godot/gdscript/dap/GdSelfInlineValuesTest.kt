@@ -7,7 +7,7 @@ import com.intellij.testFramework.LightVirtualFile
 import com.intellij.testFramework.junit5.TestApplication
 import com.intellij.xdebugger.frame.XNamedValue
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.remote.GdDapEvaluator
 import gdscript.dap.remote.GdDapStackFrame
@@ -19,7 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Debug/GDScript/Inline values"])
+@ChecklistItem("Debug", "GDScript", "Inline values")
 @TestApplication
 class GdSelfInlineValuesTest {
     companion object {

@@ -2,7 +2,7 @@ package com.jetbrains.godot.gdscript.library
 
 import com.intellij.openapi.util.Version
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.embeddedDocs.GdDocFormat
 import gdscript.library.GdSdkIntegrityValidator
@@ -24,7 +24,7 @@ import kotlin.io.path.writeText
  * Tests the core stamp, which records the executable that produced the core documentation.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 class GdSdkIntegrityValidatorTest {
     @TempDir
     lateinit var tempDir: Path

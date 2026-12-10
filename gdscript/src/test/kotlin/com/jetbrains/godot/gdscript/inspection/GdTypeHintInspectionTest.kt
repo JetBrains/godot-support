@@ -8,7 +8,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.godot.gdscript.GdFixture
 import com.jetbrains.godot.gdscript.gdLightFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.inspection.GdTypeHintInspection
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Inspections"])
+@ChecklistItem("GDScript", "Inspections")
 @TestApplication
 class GdTypeHintInspectionTest {
     private val gd: GdFixture by gdLightFixture("gdscript/inspection")

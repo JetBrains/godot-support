@@ -10,7 +10,7 @@ import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.godot.gdscript.util.disableSingleItemAutoInsert
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.psi.GdStringValRef
 import gdscript.reference.GdResourceReference
@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Completion"])
+@ChecklistItem("GDScript", "Completion")
 @TestApplication
 class GdStringCompletionTest {
     private val gd: GdSdkFixture by gdSdkFixture(

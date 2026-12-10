@@ -11,7 +11,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdResolveFixture
 import com.jetbrains.godot.gdscript.gdResolveFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.psi.GdPsiDictKeySymbol
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test
 class GdDictionaryStringKeyTest {
     private val gd: GdResolveFixture by gdResolveFixture("gdscript/resolve")
 
-    @ChecklistItems(["GDScript/Find usages"])
+    @ChecklistItem("GDScript", "Find usages")
     @Test
     fun testFindUsagesOfStringKey() {
         val code = """
@@ -52,7 +52,7 @@ class GdDictionaryStringKeyTest {
         assertEquals(1, usagesOther.size, "unexpected usages: $usagesOther")
     }
 
-    @ChecklistItems(["GDScript/Find usages"])
+    @ChecklistItem("GDScript", "Find usages")
     @Test
     fun testFindUsagesOfStringKeyFromDeclaration() {
         val code = """
@@ -75,7 +75,7 @@ class GdDictionaryStringKeyTest {
         assertEquals(2, usages.size, "unexpected usages: $usages")
     }
 
-    @ChecklistItems(["GDScript/Rename"])
+    @ChecklistItem("GDScript", "Rename")
     @Test
     fun testRenameStringKeyFromUsage() {
         val code = """
@@ -93,7 +93,7 @@ class GdDictionaryStringKeyTest {
         assertRenamed()
     }
 
-    @ChecklistItems(["GDScript/Rename"])
+    @ChecklistItem("GDScript", "Rename")
     @Test
     fun testRenameStringKeyFromDeclaration() {
         val code = """

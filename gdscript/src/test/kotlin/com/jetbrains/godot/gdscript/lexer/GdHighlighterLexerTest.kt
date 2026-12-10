@@ -4,14 +4,14 @@ import com.intellij.platform.testFramework.junit5.codeInsight.fixture.lexerFixtu
 import com.intellij.testFramework.junit5.fixture.TestFixtures
 import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.GdLexerHighlighterAdapter
 import org.junit.jupiter.api.Test
 import kotlin.io.path.pathString
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Lexer and parser"])
+@ChecklistItem("GDScript", "Lexer and parser")
 @TestFixtures
 class GdHighlighterLexerTest {
     private val lexer by lexerFixture(

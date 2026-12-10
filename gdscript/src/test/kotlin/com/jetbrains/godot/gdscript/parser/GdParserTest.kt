@@ -5,14 +5,14 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.intellij.testFramework.junit5.fixture.projectFixture
 import com.jetbrains.godot.getBaseTestDataPath
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.GdParserDefinition
 import org.junit.jupiter.api.Test
 import kotlin.io.path.pathString
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Lexer and parser"])
+@ChecklistItem("GDScript", "Lexer and parser")
 @TestApplication
 class GdParserTest {
     // https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html

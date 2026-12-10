@@ -15,7 +15,7 @@ import com.jetbrains.rider.projectView.solutionDirectoryPath
 import com.jetbrains.rider.test.OpenSolutionParams
 import com.jetbrains.rider.test.annotations.Subsystem
 import com.jetbrains.rider.test.annotations.TestSettings
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.base.PerTestSettingsTestBase
 import com.jetbrains.rider.test.enums.BuildTool
 import com.jetbrains.rider.test.enums.sdk.SdkVersion
@@ -42,7 +42,7 @@ import kotlin.io.path.invariantSeparatorsPathString
 @Subsystem(SubsystemConstants.GODOT)
 @TestSettings(sdkVersion = SdkVersion.LATEST_STABLE, buildTool = BuildTool.SDK)
 @Tag(TeamCityTags.Plugins.Godot.General)
-@ChecklistItems(["GDScript/Find usages"])
+@ChecklistItem("GDScript", "Find usages")
 class GdScriptSolutionScopeFindUsagesTest : PerTestSettingsTestBase() {
 
     @Test

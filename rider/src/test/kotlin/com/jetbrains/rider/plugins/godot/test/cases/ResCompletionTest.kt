@@ -8,7 +8,7 @@ import com.jetbrains.rider.test.annotations.RiderTestTimeout
 import com.jetbrains.rider.test.annotations.Solution
 import com.jetbrains.rider.test.annotations.Subsystem
 import com.jetbrains.rider.test.annotations.TestSettings
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.enums.BuildTool
 import com.jetbrains.rider.test.enums.sdk.SdkVersion
 import com.jetbrains.rider.test.facades.TestApiScopes
@@ -65,7 +65,7 @@ class ResCompletionTest : PerClassSolutionTestBase(), TestApiScopes.Editor {
 
     @RiderTestTimeout(5, TimeUnit.MINUTES)
     @Test
-    @ChecklistItems(["Completion/Resource completion"])
+    @ChecklistItem("Completion", "Resource completion")
     fun test_PrimitiveCompletion() {
         withOpenedEditor(Path.of("scripts", "NewScript.cs").pathString, "ResCompletionTest1.cs") {
             typeWithLatency("/")
@@ -74,7 +74,7 @@ class ResCompletionTest : PerClassSolutionTestBase(), TestApiScopes.Editor {
     }
 
     @Test
-    @ChecklistItems(["Completion/Resource completion"])
+    @ChecklistItem("Completion", "Resource completion")
     fun test_PrimitiveCompletion2() {
         withOpenedEditor(Path.of("scripts", "NewScript.cs").pathString, "ResCompletionTest2.cs") {
             callBasicCompletion()

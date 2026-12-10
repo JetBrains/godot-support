@@ -1,7 +1,7 @@
 package com.jetbrains.godot.tscn.toolWindow.model
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +21,7 @@ import java.awt.datatransfer.UnsupportedFlavorException
 import java.io.InputStream
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["Scenes and resources/Scene tree tool window"])
+@ChecklistItem("Scenes and resources", "Scene tree tool window")
 class SceneNodeTransferableTest {
     private val nativeMimeType = "application/x-jetbrains-godot-scene-nodes+json"
     private val nativeFlavor = DataFlavor("$nativeMimeType;class=java.io.InputStream")

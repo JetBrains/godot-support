@@ -1,7 +1,7 @@
 package com.jetbrains.godot.gdscript.utils
 
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.utils.stringContentRange
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Completion"])
+@ChecklistItem("GDScript", "Completion")
 class GdStringContentUtilTest {
 
     @ParameterizedTest(name = "{0}")

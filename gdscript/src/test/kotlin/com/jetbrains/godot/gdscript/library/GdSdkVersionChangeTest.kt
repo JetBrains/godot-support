@@ -15,7 +15,7 @@ import com.jetbrains.godot.gdscript.gdFixture
 import com.jetbrains.rider.godot.community.GdProjectGodotService
 import com.jetbrains.rider.godot.community.GdProjectGodotService.GodotProjectInfo
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.library.GdSdkFilesProvider
 import gdscript.library.GdSdkPathManager
@@ -36,7 +36,7 @@ import java.nio.file.Path
  * The versions 9.1 and 9.2 do not exist, so the test does not touch real core docs.
  */
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/SDK"])
+@ChecklistItem("GDScript", "SDK")
 @TestApplication
 class GdSdkVersionChangeTest {
     private val gd: GdFixture by gdFixture("gdscript/project")

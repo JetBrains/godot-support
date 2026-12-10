@@ -9,7 +9,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
 import com.jetbrains.rider.test.annotations.Subsystem
-import com.jetbrains.rider.test.annotations.report.ChecklistItems
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
 import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.polySymbols.GdPolySymbolKind
 import gdscript.polySymbols.gdSignature
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 @Subsystem(SubsystemConstants.GODOT)
-@ChecklistItems(["GDScript/Resolve and navigation"])
+@ChecklistItem("GDScript", "Resolve and navigation")
 @TestApplication
 class GdSymbolResolverUtilSdkTest {
     private val gd: GdSdkFixture by gdSdkFixture("gdscript/highlighting")
