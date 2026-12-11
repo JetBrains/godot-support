@@ -4,14 +4,19 @@ import com.intellij.polySymbols.testFramework.checkGotoDeclaration
 import com.intellij.testFramework.junit5.TestApplication
 import com.jetbrains.godot.gdscript.GdSdkFixture
 import com.jetbrains.godot.gdscript.gdSdkFixture
+import com.jetbrains.rider.test.annotations.Subsystem
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
+import com.jetbrains.rider.test.reporting.SubsystemConstants
 import org.junit.jupiter.api.Test
 
+@Subsystem(SubsystemConstants.GODOT)
 @TestApplication
 class TscnSdkTypeNavigationTest {
     private val gd: GdSdkFixture by gdSdkFixture("gdscript/resolve")
 
     // RIDER-145320 Missing navigation inside .tscn for type="..."
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromNodeTypeToSdkClass() = gd.doConfiguredTest(
         dir = false,
         configureFileName = "scene.tscn",
@@ -32,6 +37,7 @@ class TscnSdkTypeNavigationTest {
 
     // RIDER-137323 Add navigation to signals and handlers from Godot scenes
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromConnectionToSdkSignal() = gd.doConfiguredTest(
         dir = false,
         configureFileName = "scene.tscn",
@@ -51,6 +57,7 @@ class TscnSdkTypeNavigationTest {
     }
 
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromChildToDeclaredSdkSignal() = gd.doConfiguredTest(
         dir = false,
         configureFileName = "scene.tscn",
@@ -73,6 +80,7 @@ class TscnSdkTypeNavigationTest {
 
     // RIDER-137323 Add navigation to signals and handlers from Godot scenes
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromChildToInheritedSdkSignal() = gd.doConfiguredTest(
         dir = false,
         configureFileName = "scene.tscn",
@@ -95,6 +103,7 @@ class TscnSdkTypeNavigationTest {
 
     // RIDER-137323 Add navigation to signals and handlers from Godot scenes
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromSceneInstanceToSdkSignal() {
         // The instance has no local type. Its scene defines the SDK class.
         gd.fixture.addFileToProject(
@@ -129,6 +138,7 @@ class TscnSdkTypeNavigationTest {
     }
 
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromInheritedChildToSdkSignal() {
         gd.fixture.addFileToProject(
             "base_scene.tscn",
@@ -163,6 +173,7 @@ class TscnSdkTypeNavigationTest {
 
     // RIDER-137323 Add navigation to signals and handlers from Godot scenes
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromConnectionToScriptSignal() {
         gd.fixture.addFileToProject(
             "emitter.gd",
@@ -197,6 +208,7 @@ class TscnSdkTypeNavigationTest {
     }
 
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromInheritedChildToScriptSignal() {
         gd.fixture.addFileToProject("emitter.gd", "extends Node2D\n\nsignal custom_signal()\n")
         gd.fixture.addFileToProject(
@@ -234,6 +246,7 @@ class TscnSdkTypeNavigationTest {
     }
 
     @Test
+    @ChecklistItem("Scenes and resources", "Navigation from scenes to classes and signals")
     fun testNavigateFromConnectionToSdkSignalWithScript() {
         gd.fixture.addFileToProject("emitter.gd", "extends Node2D\n")
         gd.doConfiguredTest(

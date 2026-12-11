@@ -5,6 +5,9 @@ import com.intellij.internal.statistic.service.fus.collectors.FeatureUsageCollec
 import com.intellij.platform.dap.DapStartRequest
 import com.intellij.testFramework.junit5.TestApplication
 import com.intellij.testFramework.junit5.fixture.projectFixture
+import com.jetbrains.rider.test.annotations.Subsystem
+import com.jetbrains.rider.test.annotations.report.ChecklistItem
+import com.jetbrains.rider.test.reporting.SubsystemConstants
 import gdscript.dap.GdScriptConfigurationType
 import gdscript.dap.GdScriptRunConfiguration
 import gdscript.dap.GdScriptRunFactory
@@ -16,6 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
+@Subsystem(SubsystemConstants.GODOT)
 @TestApplication
 class GdScriptRunConfigurationUsageTest {
     companion object {
@@ -31,6 +35,7 @@ class GdScriptRunConfigurationUsageTest {
         "Attach, current, running_session",
         "Attach, res://private/scene.tscn, running_session",
     )
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testConfigurationKind(request: String, scene: String, expected: String) {
         val configuration = createConfiguration()
         configuration.json = """{"request":"$request","scene":"$scene"}"""
@@ -38,6 +43,7 @@ class GdScriptRunConfigurationUsageTest {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testDefaultConfiguration() {
         val configuration = createConfiguration()
         assertEquals(GdScriptRunFactory.DEFAULT_FULL_JSON, configuration.json)
@@ -49,6 +55,7 @@ class GdScriptRunConfigurationUsageTest {
         "run.configuration.type, configured.in.project",
         "run.configuration.exec, started"
     )
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testFieldRegistered(groupId: String, eventId: String) {
         val fields = FeatureUsageCollectorExtension.EP_NAME.extensionList
             .filter { it.groupId == groupId && it.eventId == eventId }
@@ -57,6 +64,7 @@ class GdScriptRunConfigurationUsageTest {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testChangesUseSettingsRatherThanName() {
         val configuration = createConfiguration()
         configuration.json = """{"scene":"current"}"""
@@ -69,6 +77,7 @@ class GdScriptRunConfigurationUsageTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["", "{}", "invalid JSON", "[]", "null", """{"scene":null}"""])
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testIncompleteSettings(json: String) {
         val configuration = createConfiguration()
         configuration.json = json
@@ -76,6 +85,7 @@ class GdScriptRunConfigurationUsageTest {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testNonStringRequestUsesLaunchDefault() {
         val configuration = createConfiguration()
         configuration.json = """{"request":42,"scene":"current"}"""
@@ -84,6 +94,7 @@ class GdScriptRunConfigurationUsageTest {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "GDScript configuration kind in usage statistics")
     fun testUnsupportedRequestOmitsConfigurationKind() {
         val configuration = createConfiguration()
         configuration.json = """{"request":"Restart","scene":"current"}"""
