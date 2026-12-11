@@ -3,7 +3,6 @@
 using JetBrains.Application.Help;
 using JetBrains.Application.UI.Options;
 using JetBrains.Application.UI.Options.OptionsDialog;
-using JetBrains.IDE.UI.Extensions;
 using JetBrains.IDE.UI.Options;
 using JetBrains.Lifetimes;
 using JetBrains.ReSharper.Feature.Services.OptionPages.CodeEditing;
@@ -11,6 +10,7 @@ using JetBrains.ReSharper.Plugins.Godot.Application.Settings;
 using JetBrains.ReSharper.Plugins.Godot.Resources;
 using JetBrains.Rider.Model.UIAutomation;
 using JetBrains.UI.ThemedIcons;
+using JetBrains.ViewModels.UI.Extensions;
 
 namespace JetBrains.ReSharper.Plugins.Godot.Application.UI.Options
 {
