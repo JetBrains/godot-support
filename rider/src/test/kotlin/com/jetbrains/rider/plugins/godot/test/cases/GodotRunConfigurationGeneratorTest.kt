@@ -298,6 +298,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
         "false, '', /godot",
         "true, '', /godot",
     )
+    @ChecklistItem("Run configurations", "Legacy Player configuration migration")
     fun `Generation migrates the saved Player and preserves its settings`(shared: Boolean, oldPath: String, newPath: String) {
         val runManager = RunManager.getInstance(project)
         runManager.allSettings.toList().forEach(runManager::removeConfiguration)
@@ -339,6 +340,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "Legacy Player configuration migration")
     fun `Generation preserves the selected Player after reload`() {
         val runManager = RunManagerImpl.getInstanceImpl(project)
         runManager.allSettings.toList().forEach(runManager::removeConfiguration)
@@ -364,6 +366,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
 
     @ParameterizedTest
     @CsvSource("false, /godot", "true, /godot", "false, /missing/godot", "true, /missing/godot")
+    @ChecklistItem("Run configurations", "Legacy Player configuration migration")
     fun `Generation preserves compound references when migrating the Player`(initialized: Boolean, oldPath: String) {
         val runManager = RunManagerImpl.getInstanceImpl(project)
         runManager.allSettings.toList().forEach(runManager::removeConfiguration)
@@ -404,6 +407,7 @@ class GodotRunConfigurationGeneratorTest : PerClassSolutionTestBase() {
     }
 
     @Test
+    @ChecklistItem("Run configurations", "Legacy Player configuration migration")
     fun `Generation leaves non-player Godot configurations unchanged`() {
         for (arguments in listOf(EDITOR_PROGRAM_PARAMETERS, "$PLAYER_PROGRAM_PARAMETERS -e", "--version")) {
             assertLegacyPlayerIsPreserved(GODOT_PATH, arguments)
