@@ -1,12 +1,12 @@
 using JetBrains.Application.UI.Options;
 using JetBrains.Application.UI.Options.OptionsDialog;
-using JetBrains.IDE.UI;
 using JetBrains.Lifetimes;
 using JetBrains.ReSharper.Feature.Services.LiveTemplates.Scope;
 using JetBrains.ReSharper.Feature.Services.LiveTemplates.Settings;
 using JetBrains.ReSharper.LiveTemplates.UI;
 using JetBrains.ReSharper.Plugins.Godot.CSharp.LiveTemplates.Scope;
 using JetBrains.UI.ThemedIcons;
+using JetBrains.ViewModels.UI;
 
 namespace JetBrains.ReSharper.Plugins.Godot.CSharp.LiveTemplates.Settings
 {
