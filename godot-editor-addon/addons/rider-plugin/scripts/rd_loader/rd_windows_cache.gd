@@ -1,6 +1,5 @@
 ﻿@tool
 extends RefCounted
-class_name RdWindowsCache
 
 static func resolve_loadable_gdextension(gdextension_path: String) -> String:
 	if OS.get_name() != "Windows":

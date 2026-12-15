@@ -1,5 +1,4 @@
 @tool
-class_name EditorSettingsUtil
 
 # this is rider own setting, not a part of Godot settings
 const EXTERNAL_EDITOR_SETTING: String = "text_editor/external/editor"

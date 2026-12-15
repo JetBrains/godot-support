@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
-class_name RiderLocatorService
+
+const EditorSettingsUtil = preload("uid://bdiu78ot0rrkc") # scripts/editor_settings_util.gd
 
 signal installations_changed
 

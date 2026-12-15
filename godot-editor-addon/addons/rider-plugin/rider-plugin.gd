@@ -1,7 +1,14 @@
 @tool
 extends EditorPlugin
 
+const EditorSettingsUtil = preload("uid://bdiu78ot0rrkc") # scripts/editor_settings_util.gd
+const PresetApplier = preload("uid://bjiaycxso8h8u") # scripts/presets/preset_applier.gd
+const RdLoader = preload("uid://bwivvfvvya1g8") # scripts/rd_loader/rd_loader.gd
+const RiderLocatorService = preload("uid://cfsu1rbg0ypem") # scripts/locator/rider_locator_service.gd
+const RiderToolbarMenuController = preload("uid://yujc2ecdthw67") # scripts/toolbar/rider_toolbar_menu_controller.gd
+
 var toolbar_menu: RiderToolbarMenu
+var _toolbar_controller: RiderToolbarMenuController
 var _locator_service: RiderLocatorService
 var _rd_loader: RdLoader
 
@@ -33,9 +40,10 @@ func _enter_tree() -> void:
 	_rd_loader = RdLoader.new()
 	add_child(_rd_loader)
 	toolbar_menu = RiderToolbarMenu.new()
-	toolbar_menu.setup(plugin_dir, plugin_cfg_path, preset_applier, is_active, _locator_service, _rd_loader)
+	_toolbar_controller = RiderToolbarMenuController.new()
+	_toolbar_controller.setup(toolbar_menu, plugin_dir, plugin_cfg_path, preset_applier, is_active, _locator_service, _rd_loader)
 	add_control_to_container(EditorPlugin.CONTAINER_TOOLBAR, toolbar_menu)
-	toolbar_menu.move_rider_icon_before_run_bar()
+	_toolbar_controller.move_rider_icon_before_run_bar()
 	_locator_service.start_search()
 
 	# Ensure settings reflect current state on startup
@@ -46,9 +54,10 @@ func _exit_tree() -> void:
 		EditorSettingsUtil.erase_rider_external_editor_setting()
 		if toolbar_menu != null:
 			remove_control_from_container(EditorPlugin.CONTAINER_TOOLBAR, toolbar_menu)
-			# free() now, not queue_free(): the toolbar holds the locator service and the RD loader.
+			# free() now, not queue_free(): the toolbar controller (a child of the menu) holds the locator service and the RD loader.
 			toolbar_menu.free()
 			toolbar_menu = null
+			_toolbar_controller = null
 		# This drops the last reference. ~RiderLocator joins the worker, and Godot skips the pending deferred emit.
 		_locator_service = null
 

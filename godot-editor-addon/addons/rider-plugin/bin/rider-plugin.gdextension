@@ -2,6 +2,7 @@
 
 entry_symbol = "rider_library_init"
 compatibility_minimum = "4.6.0"
+include_tags = ["editor"]
 
 [libraries]
 

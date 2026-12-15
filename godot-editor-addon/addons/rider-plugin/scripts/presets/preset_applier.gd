@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
-class_name PresetApplier
+
+const JsonUtils = preload("uid://bci4kmk7h4j6a") # scripts/json_utils.gd
 
 var presets_path: String
 

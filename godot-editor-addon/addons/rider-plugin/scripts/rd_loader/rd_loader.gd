@@ -1,6 +1,8 @@
 @tool
 extends Node
-class_name RdLoader
+
+const EditorSettingsUtil = preload("uid://bdiu78ot0rrkc") # scripts/editor_settings_util.gd
+const RdWindowsCache = preload("uid://46116i7ec8s8") # scripts/rd_loader/rd_windows_cache.gd
 
 var _loaded_rd_path: String = ""
 var _needs_restart: bool = false
