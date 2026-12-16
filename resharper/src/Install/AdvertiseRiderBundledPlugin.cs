@@ -1,6 +1,5 @@
 using JetBrains.Build;
 using JetBrains.ReSharper.Plugins.Godot.BuildScript;
-using JetBrains.Rider.Backend.BuildScript;
 using JetBrains.Rider.Backend.Install;
 
 namespace JetBrains.ReSharper.Plugins.Godot.Install
@@ -12,10 +11,9 @@ namespace JetBrains.ReSharper.Plugins.Godot.Install
     {
       return new[]
       {
-        new RiderBundledProductArtifact(
+        RiderBundledProductArtifact.CreateCompiledIntoBackendHost(
             GodotInRiderProduct.ProductTechnicalName,
-            GodotInRiderProduct.ThisSubplatformName,
-            RiderLocations.DotFilesFolder),
+            GodotInRiderProduct.ThisSubplatformName),
         new RiderBundledProductArtifact(
             GodotDebuggerProduct.ProductTechnicalName,
             GodotDebuggerProduct.SubplatformName,
