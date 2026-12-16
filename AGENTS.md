@@ -10,6 +10,7 @@ Development guidelines for the Godot support under `dotnet/Plugins/godot-support
 | `gdscript/` | `//dotnet/Plugins:rider-plugins-godot-gdscript` | `gdscript`, `tscn`, `config`, `project`, `common` |
 | `resharper/` | a .NET project | `JetBrains.ReSharper.Plugins.Godot` |
 | `debugger/` | a .NET project | `JetBrains.ReSharper.Plugins.Godot.Rider.Debugger` |
+| `gradle-launcher/` | none | a .NET tool that starts Gradle from `godot-support.sln`, not a part of the product |
 | `godot-rd/` | `//dotnet/Plugins/godot-support/godot-rd:compile_all` | a C++ GDExtension, the RD protocol bridge between Godot and Rider (see `godot-rd/AGENTS.md`) |
 | `godot-editor-addon/` | none | a Godot project with the editor addon and its native code |
 | `test-shared/` | `//dotnet/Plugins:rider-plugins-godot-test-shared` | the shared test fixtures (module `intellij.rider.plugins.godot.test.shared`) |
