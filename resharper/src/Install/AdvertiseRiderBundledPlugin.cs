@@ -15,13 +15,11 @@ namespace JetBrains.ReSharper.Plugins.Godot.Install
         new RiderBundledProductArtifact(
             GodotInRiderProduct.ProductTechnicalName,
             GodotInRiderProduct.ThisSubplatformName,
-            RiderLocations.DotFilesFolder,
-          allowCommonPluginFiles: false),
+            RiderLocations.DotFilesFolder),
         new RiderBundledProductArtifact(
             GodotDebuggerProduct.ProductTechnicalName,
             GodotDebuggerProduct.SubplatformName,
-            GodotDebuggerProduct.DebuggerFolder,
-            allowCommonPluginFiles: false),
+            GodotDebuggerProduct.DebuggerFolder),
       };
     }
   }
