@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "rider-godot", "src\rider-godot.csproj", "{E5F98D56-13E6-41B1-A70A-E1E1F81866C8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "gradle-launcher", "gradle-launcher\gradle-launcher.csproj", "{A0CA2638-35EE-4034-B1FA-F13345121485}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "gradle-launcher", "..\gradle-launcher\gradle-launcher.csproj", "{A0CA2638-35EE-4034-B1FA-F13345121485}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Run Configurations", "Run Configurations", "{41110F19-B84E-43B3-8D19-193937DFB1F4}"
 ProjectSection(SolutionItems) = preProject
