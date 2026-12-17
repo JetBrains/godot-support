@@ -9,6 +9,9 @@ enum MenuItemId {
 	EXTERNAL_EDITOR_SETTINGS,
 }
 
+# godot-rd may find the menu by this meta key (see RiderToolbarItem::is_toolbar_menu). Do not rename.
+const TOOLBAR_MENU_META := &"rider_toolbar_menu"
+
 const EDITOR_SETTINGS_SHORTCUT := "editor/editor_settings"
 const INSTALLATION_SUBMENU_NAME := "RiderInstallationMenu"
 # Installation items use their index as id, so the manual selection action uses an id outside that range.
@@ -23,6 +26,9 @@ var _rd_loader: RdLoader
 var _is_active: bool
 var _popup_menu: PopupMenu
 var _installation_menu: PopupMenu
+
+func _init() -> void:
+	set_meta(TOOLBAR_MENU_META, true)
 
 func setup(plugin_dir: String, plugin_cfg_path: String, preset_applier: PresetApplier, is_active: bool,
 		locator_service: RiderLocatorService, rd_loader: RdLoader) -> void:

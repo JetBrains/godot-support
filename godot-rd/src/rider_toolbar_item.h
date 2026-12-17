@@ -19,6 +19,9 @@ class RiderToolbarItem : public RefCounted {
 	// High IDs keep the item clear of the item IDs of the addon.
 	static constexpr int ITEM_ID = 1000;
 	static constexpr int SEPARATOR_ID = 1001;
+	// The addon marks its menu with this meta key.
+	static constexpr auto TOOLBAR_MENU_META = "rider_toolbar_menu";
+	// Older addons without the meta marker are found by the global class name of the menu script.
 	static constexpr auto TOOLBAR_MENU_CLASS = "RiderToolbarMenu";
 	static constexpr auto DEBUG_CURRENT_SCENE = "Debug Current Scene with Rider (C#)";
 	static constexpr auto DEBUG_CURRENT_SCENE_TOOLTIP = "Starts the current scene with the Rider C# debugger.";
