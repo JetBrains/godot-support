@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="godot-engine.rider-plugin"
+config/name="godotengine.riderplugin"
 run/main_scene="uid://d1hr3m3q0ljcn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
@@ -30,3 +30,4 @@ paths=PackedStringArray("res://addons/rider-plugin/lib/bin/rider-plugin.gdextens
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
