@@ -160,6 +160,9 @@ bool RiderToolbarItem::is_toolbar_menu(Node *node) {
 	if (cast_to<MenuButton>(node) == nullptr) {
 		return false;
 	}
+	if (node->has_meta(StringName(TOOLBAR_MENU_META))) {
+		return true;
+	}
 	const Ref<Script> script = node->get_script();
 	return script.is_valid() && script->get_global_name() == StringName(TOOLBAR_MENU_CLASS);
 }
