@@ -129,9 +129,10 @@ func _populate_installations_menu() -> void:
 	var selected_installation_index := _locator_service.find_installation(
 		EditorSettingsUtil.get_external_editor_path())
 	for index in installations.size():
-		var installation = installations[index]
+		var installation: Dictionary = installations[index]
 		var path: String = installation.get("path", "")
-		var display := _get_installation_label(installation.get("display", "Rider"), path)
+		var installation_display: String = installation.get("display", "Rider")
+		var display := _get_installation_label(installation_display, path)
 		var has_rd := RdLoader.has_rd_extension(path)
 		if not has_rd:
 			display += " (godot-rd missing)"
