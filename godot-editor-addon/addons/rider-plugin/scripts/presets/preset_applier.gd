@@ -11,7 +11,8 @@ func get_preset_key(is_active: bool) -> String:
 	return "on" if is_active else "off"
 
 func apply_preset(editor_settings: EditorSettings, is_active: bool) -> void:
-	var data: Dictionary = JsonUtils.load_dict_from_file(presets_path)
+	var data: Dictionary[String, Dictionary] = {}
+	data.assign(JsonUtils.load_dict_from_file(presets_path))
 	if data.is_empty():
 		push_warning("Failed to load presets: %s" % presets_path)
 		return
@@ -23,13 +24,14 @@ func apply_preset(editor_settings: EditorSettings, is_active: bool) -> void:
 		push_warning("Preset '%s' not found in presets.json" % new_preset_key)
 		return
 
-	var new_preset := data[new_preset_key] as Dictionary
+	var new_preset: Dictionary[String, Variant] = {}
+	new_preset.assign(data[new_preset_key])
 	# Reset keys from previous preset that are missing in the new preset
 	if data.has(previous_preset_key):
-		var previous_preset := data[previous_preset_key] as Dictionary
-		for key in previous_preset:
+		var previous_preset := data[previous_preset_key]
+		for key: String in previous_preset:
 			if not new_preset.has(key):
-				editor_settings.set_setting(str(key), editor_settings.property_get_revert(str(key)))
+				editor_settings.set_setting(key, editor_settings.property_get_revert(key))
 	# Apply the new preset
-	for key in new_preset:
-		editor_settings.set_setting(str(key), new_preset[key])
+	for key: String in new_preset:
+		editor_settings.set_setting(key, new_preset[key])

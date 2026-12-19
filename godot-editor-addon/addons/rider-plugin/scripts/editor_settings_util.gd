@@ -72,8 +72,9 @@ static func _get_dotnet_rider_editor_id() -> int:
 		if (property.get("name") != DOTNET_EXTERNAL_EDITOR_SETTING
 			or property.get("hint") != PROPERTY_HINT_ENUM):
 			continue
-		for enum_value in property.get("hint_string", "").split(",", false):
-			var separator: int = enum_value.rfind(":")
+		var hint_string: String = property.get("hint_string", "")
+		for enum_value: String in hint_string.split(",", false):
+			var separator := enum_value.rfind(":")
 			if separator < 0:
 				continue
 			var label: String = enum_value.substr(0, separator)
@@ -153,9 +154,10 @@ static func show_rider_searching_state() -> void:
 static func register_rider_installations(installations: Array, selected_index: int) -> void:
 	var editor_settings := EditorInterface.get_editor_settings()
 	var entries: Array = ["-"]
-	for element in installations:
+	for element: Dictionary in installations:
 		var path: String = element.get("path", "")
-		var display_name: String = element.get("display", "").trim_suffix(path) + resolve_app_bundle_path(path)
+		var display: String = element.get("display", "")
+		var display_name := display.trim_suffix(path) + resolve_app_bundle_path(path)
 		entries.append(_escape_enum_label(display_name))
 	editor_settings.set(EXTERNAL_EDITOR_SETTING, selected_index)
 	editor_settings.add_property_info({
