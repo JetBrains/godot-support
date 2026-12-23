@@ -34,7 +34,7 @@ Only in this case Gradle is the build/test tool to be used.
 | how a rename reaches a `.tscn` or a `.tres` file | the KDoc of `gdscript.search.GdOwnReferencesSearcher` and of `tscn.psi.impl.TscnNamedElementImpl.getOwnReferences` |
 | the in-place rename reverts the new name | the KDoc of `gdscript.polySymbols.psi.gdPsiSymbolPointer` |
 | which rename mechanism runs on a GDScript declaration | the KDoc of `gdscript.polySymbols.psi.GdPsiPolySymbol` |
-| the PolySymbols rename in general | the `symbols-api` and `poly-symbols` skills |
+| the PolySymbols rename in general | the `symbols-api` guide of the `platform-api` skill, and the `poly-symbols` skill |
 | knowledge about Godot, GDScript, and `.tscn` | `godot-docs` (see section 3) |
 | the Godot engine sources | `godot` (see section 3) |
 
